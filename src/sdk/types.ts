@@ -1,5 +1,3 @@
-import type { FragmentState, LibraryState, PersistedUiState, SessionUiState } from '../domain/types'
-
 /**
  * Prompt Editor SDK 合同（受控模式）
  *
@@ -7,11 +5,50 @@ import type { FragmentState, LibraryState, PersistedUiState, SessionUiState } fr
  * 1) SDK 仅负责渲染与交互，不负责持久化（不落库、无 localStorage/db 副作用）。
  * 2) 宿主通过 props 传入 `value`（仅 fragments 相关）与 `initialLibrary`（library 初始化）。
  * 3) library 初始化由宿主提供，library 变更通过独立回调 `onLibraryChange(nextLibrary)` 回传。
- * 4) 保存/取消由宿主编排：SDK 只通过 `onSave(finalFragments)` / `onCancel()` 发出意图。
+ * 4) 保存/取消由宿主编排：SDK 只通过 `onSave(saveData)` / `onCancel()` 发出意图。
  * 5) 契约保持“最小且可扩展”：核心字段最小集合 + 可选 `version/meta` 扩展位。
  */
 
-export interface PromptEditorLibrary extends LibraryState {
+/** 单条提示词。宿主侧的 ID 都是普通 string，SDK 内部用来防混用的品牌 ID 类型不对外 */
+export interface PromptEditorPrompt {
+  id: string
+  content: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PromptEditorGroup {
+  id: string
+  name: string
+  promptIds: string[]
+  collapsed: boolean
+}
+
+/** 分组 + 提示词的集合结构，library 与 fragments 共用 */
+export interface PromptEditorCollection {
+  groupOrder: string[]
+  groups: Record<string, PromptEditorGroup>
+  prompts: Record<string, PromptEditorPrompt>
+}
+
+/** 编辑器的 UI 持久态（列宽、折叠、当前 library 分组） */
+export interface PromptEditorUi {
+  panels: {
+    libraryCollapsed: boolean
+    fragmentsCollapsed: boolean
+  }
+  columnWidths: {
+    library: number
+    fragments: number
+  }
+  activeLibraryGroupId: string | null
+}
+
+export interface PromptEditorSessionUi {
+  expandedPromptIds: string[]
+}
+
+export interface PromptEditorLibrary extends PromptEditorCollection {
   /** 可选契约版本（业务自定义） */
   version?: string | number
   /** 可选宿主扩展元信息（例如来源、租户、追踪字段） */
@@ -20,11 +57,11 @@ export interface PromptEditorLibrary extends LibraryState {
 
 export interface PromptEditorValue {
   /** 左栏 Fragments 状态 */
-  fragments: FragmentState
+  fragments: PromptEditorCollection
   /** 可选 UI 持久态快照（由宿主决定是否使用） */
-  ui?: PersistedUiState
+  ui?: PromptEditorUi
   /** 可选会话态 UI（纯内存语义） */
-  sessionUi?: SessionUiState
+  sessionUi?: PromptEditorSessionUi
   /** 可选扩展版本 */
   version?: string | number
   /** 可选扩展元信息 */
@@ -44,7 +81,7 @@ export interface PromptEditorValue {
  */
 export interface PromptEditorSaveData {
   /** 编辑内容主体 */
-  fragments: FragmentState
+  fragments: PromptEditorCollection
   /** 根据当前格式生成的提示词文本 */
   promptText: string
   /** 可选扩展版本（透传自 props.value） */

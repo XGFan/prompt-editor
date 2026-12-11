@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { buildPromptText } from '../../components/promptText/buildPromptText'
 import { PromptEditorSDK } from '../PromptEditorSDK'
+import type { FragmentState } from '../../domain/types'
 import type { PromptEditorError, PromptEditorLibrary, PromptEditorSDKHandle, PromptEditorValue } from '../types'
 import { createHostSdkDemoInitialLibrary, createHostSdkDemoInitialValue } from './fixtures'
 
@@ -20,7 +21,7 @@ export function HostSdkIntegrationDemo() {
   const [errorMessage, setErrorMessage] = useState<string>('')
 
   const latestPromptText = useMemo(() => {
-    const prompt = buildPromptText(latestValue.fragments).trim()
+    const prompt = buildPromptText(latestValue.fragments as FragmentState).trim()
     return prompt.length > 0 ? prompt : JSON.stringify(latestValue.fragments, null, 2)
   }, [latestValue])
 
@@ -122,7 +123,7 @@ export function HostSdkIntegrationDemo() {
             onCancel={handleSdkCancel}
             onError={handleSdkError}
             validate={(nextValue) => {
-              const prompt = buildPromptText(nextValue.fragments).trim()
+              const prompt = buildPromptText(nextValue.fragments as FragmentState).trim()
               if (prompt.includes('[BLOCK_SAVE]')) {
                 return [
                   {

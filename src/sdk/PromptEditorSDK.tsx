@@ -1,4 +1,5 @@
-import React, {
+import {
+  type ForwardedRef,
   forwardRef,
   useCallback,
   useEffect,
@@ -15,6 +16,7 @@ import { RightPanel } from '../components/rightPanel/RightPanel'
 import { ShortcutHelp } from '../components/ui/ShortcutHelp'
 import { ToastProvider } from '../components/ui/Toast'
 import { useFittedColumnWidths } from '../hooks/useFittedColumnWidths'
+import type { FragmentState, LibraryState, SessionUiState } from '../domain/types'
 import { clampColumnWidths } from '../store/actions'
 import { useAppStoreSelector, useCurrentAppStoreApi } from '../store/hooks'
 import type { AppStore } from '../store/store'
@@ -113,7 +115,7 @@ function PromptEditorSDKInner(
     onError,
     validate,
   }: PromptEditorSDKProps,
-  ref: React.ForwardedRef<PromptEditorSDKHandle>,
+  ref: ForwardedRef<PromptEditorSDKHandle>,
 ) {
   const sdkReadOnly = Boolean(disabled || readOnly)
   const storeApi = useCurrentAppStoreApi()
@@ -153,11 +155,12 @@ function PromptEditorSDKInner(
     hasInitializedLibraryRef.current = true
     latestEmittedLibraryRef.current = initialLibrary
     isSyncingFromPropsRef.current = true
+    // 宿主数据的 ID 是普通 string，进 store 后按内部的品牌 ID 类型使用
     storeApi.setState((prev) => ({
       ...prev,
       state: {
         ...prev.state,
-        library: initialLibrary,
+        library: initialLibrary as LibraryState,
       },
     }))
     isSyncingFromPropsRef.current = false
@@ -178,10 +181,10 @@ function PromptEditorSDKInner(
       ...prev,
       state: {
         ...prev.state,
-        ...(shouldSyncFragments ? { fragments: value.fragments } : {}),
+        ...(shouldSyncFragments ? { fragments: value.fragments as FragmentState } : {}),
         ...(shouldSyncUi ? { ui: value.ui } : {}),
       },
-      ...(shouldSyncSessionUi ? { sessionUi: value.sessionUi } : {}),
+      ...(shouldSyncSessionUi ? { sessionUi: value.sessionUi as SessionUiState } : {}),
     }))
     isSyncingFromPropsRef.current = false
   }, [storeApi, value])

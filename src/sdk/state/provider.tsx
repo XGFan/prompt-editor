@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { StorageAdapter } from '../../domain/storage'
-import { AppStoreProvider, useAppStoreFromContext } from '../../store/provider'
+import { AppStoreProvider } from '../../store/provider'
 import type { AppStoreApi } from '../../store/store'
 
 import { NoopStorageAdapter } from './noopStorageAdapter'
@@ -31,5 +31,3 @@ export const PromptEditorSDKStoreProvider = ({
     </AppStoreProvider>
   )
 }
-
-export const usePromptEditorSDKStore = useAppStoreFromContext

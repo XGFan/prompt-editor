@@ -34,8 +34,9 @@
     "e2e": "playwright test",
     "e2e:list": "playwright test --list",
     "build:sdk:bundle": "vite build -c vite.sdk.config.ts",
-    "build:sdk:types": "node scripts/build-sdk-dts.mjs",
-    "build:sdk": "npm run build:sdk:bundle && npm run build:sdk:types",
+    "build:sdk:types": "tsc -p tsconfig.sdk.json && node scripts/build-sdk-dts.mjs",
+    "build:sdk:check": "tsc -p scripts/sdk-consumer/tsconfig.json && node scripts/sdk-consumer/check-doc-examples.mjs",
+    "build:sdk": "npm run build:sdk:bundle && npm run build:sdk:types && npm run build:sdk:check",
     "pack:sdk": "npm run build:sdk && mkdir -p dist-pack && npm pack --pack-destination ./dist-pack",
     "pack:sdk:dry-run": "npm pack --dry-run"
   },

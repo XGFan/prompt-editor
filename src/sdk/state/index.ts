@@ -1,3 +1,2 @@
 export { NoopStorageAdapter } from './noopStorageAdapter'
-export { PromptEditorSDKStoreProvider, usePromptEditorSDKStore, type PromptEditorSDKStoreProviderProps } from './provider'
-export { createPromptEditorSDKStore, type CreatePromptEditorSDKStoreOptions } from './store'
+export { PromptEditorSDKStoreProvider, type PromptEditorSDKStoreProviderProps } from './provider'

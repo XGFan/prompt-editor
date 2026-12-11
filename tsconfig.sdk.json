@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist-sdk/types",
+    "types": []
+  },
+  "include": [],
+  "files": ["src/sdk/index.ts", "src/dnd-kit-jsx.d.ts"]
+}

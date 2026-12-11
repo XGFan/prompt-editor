@@ -1,124 +1,39 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, relative, resolve } from 'node:path'
 
-mkdirSync('dist-sdk', { recursive: true })
+// 声明文件由 tsc -p tsconfig.sdk.json 从 src/sdk 源码生成到 dist-sdk/types，这里只补入口
+const entry = 'dist-sdk/types/sdk/index.d.ts'
+const styleImport = "import './style.css';\n"
+const source = readFileSync(entry, 'utf8')
 
-const dts = `import * as React from 'react'
-
-export type PromptCollectionState = {
-  groupOrder: string[]
-  groups: Record<string, { id: string; name: string; promptIds: string[]; collapsed: boolean }>
-  prompts: Record<string, { id: string; content: string; createdAt: string; updatedAt: string }>
+// 源码入口引入样式是为了让 Vite 打出 style.css；声明里留着这行，开了 noUncheckedSideEffectImports 的宿主会报找不到模块
+if (!source.startsWith(styleImport)) {
+  throw new Error(`${entry} 开头不是 ${styleImport.trim()}，入口的样式引入变了，先核对再改这个脚本`)
 }
+writeFileSync(entry, source.slice(styleImport.length), 'utf8')
 
-export type LibraryState = PromptCollectionState
-export type FragmentState = PromptCollectionState
-
-export type PromptEditorLibrary = {
-  version?: string | number
-  meta?: Record<string, unknown>
-} & LibraryState
-
-export type PromptEditorValue = {
-  fragments: FragmentState
-  ui?: Record<string, unknown>
-  sessionUi?: Record<string, unknown>
-  version?: string | number
-  meta?: Record<string, unknown>
-}
-
-export type PromptEditorValidationInput = PromptEditorValue & {
-  library: PromptEditorLibrary
-}
-
-export type PromptEditorError = {
-  code: string
-  message: string
-  path?: string
-  source?: 'sdk' | 'host'
-  severity?: 'error' | 'warning'
-  cause?: unknown
-  meta?: Record<string, unknown>
-}
-
-export type PromptEditorValidate = (
-  value: PromptEditorValidationInput
-) => PromptEditorError[] | Promise<PromptEditorError[]>
-
-export type PromptEditorValidationResult = {
-  value?: PromptEditorValidationInput
-  errors: PromptEditorError[]
-  canSave: boolean
-}
-
-export type PromptEditorSaveResult =
-  | { ok: true; value: FragmentState; meta?: Record<string, unknown> }
-  | {
-      ok: false
-      value: FragmentState
-      error: PromptEditorError
-      errors?: PromptEditorError[]
-      meta?: Record<string, unknown>
+// 公开声明只能引用 sdk 目录里的声明和 react；牵到 store、domain 或 zustand 就是内部类型漏进了公开 API
+const publicDir = resolve('dist-sdk/types/sdk')
+const allowedPackages = new Set(['react', 'react/jsx-runtime'])
+const visited = new Set()
+const visit = (file) => {
+  if (visited.has(file)) return
+  visited.add(file)
+  for (const [, specifier] of readFileSync(file, 'utf8').matchAll(/(?:from |import\(|import )['"]([^'"]+)['"]/g)) {
+    if (!specifier.startsWith('.')) {
+      if (!allowedPackages.has(specifier)) {
+        throw new Error(`${relative('.', file)} 引用了 ${specifier}，公开声明只应依赖 react`)
+      }
+      continue
     }
-
-export type PromptEditorSDKHandle = {
-  requestSave: () => Promise<PromptEditorSaveResult>
-  requestCancel: () => void
-  getValue: () => PromptEditorValue
+    const base = resolve(dirname(file), specifier)
+    const target = [`${base}.d.ts`, `${base}/index.d.ts`].find((candidate) => existsSync(candidate))
+    if (!target || !target.startsWith(`${publicDir}/`)) {
+      throw new Error(`${relative('.', file)} 引用了 ${specifier}，内部类型漏进了公开声明`)
+    }
+    visit(target)
+  }
 }
+visit(resolve(entry))
 
-export type PromptEditorSDKProps = {
-  value: PromptEditorValue
-  initialLibrary: PromptEditorLibrary
-  disabled?: boolean
-  readOnly?: boolean
-  onLibraryChange?: (nextLibrary: PromptEditorLibrary) => void
-  onSave: (
-    finalFragments: FragmentState
-  ) => void | Promise<void | PromptEditorSaveResult>
-  onCancel: () => void
-  onError?: (error: PromptEditorError) => void
-  validate?: PromptEditorValidate
-}
-
-export type PromptEditorSDKStoreOptions = {
-  enablePersistence?: boolean
-  storageAdapter?: unknown
-}
-
-export class NoopStorageAdapter {
-  load(): Promise<null>
-  save(nextState: unknown): Promise<void>
-  exportJson(state: unknown): string
-  importJson(json: string): unknown
-}
-
-export function createPromptEditorSDKStore(options?: PromptEditorSDKStoreOptions): unknown
-
-export function PromptEditorSDKStoreProvider(props: {
-  children: React.ReactNode
-  store?: unknown
-  options?: PromptEditorSDKStoreOptions
-}): React.ReactElement
-
-export function usePromptEditorSDKStore<T>(selector: (state: unknown) => T): T
-
-export const PromptEditorSDK: React.ForwardRefExoticComponent<
-  PromptEditorSDKProps & React.RefAttributes<PromptEditorSDKHandle>
->
-
-export function validatePromptEditorValue(value: unknown): PromptEditorError[]
-
-export function validatePromptEditorBeforeSave(
-  value: unknown,
-  validate?: PromptEditorValidate
-): Promise<PromptEditorValidationResult>
-
-export function canSaveWithErrors(errors: PromptEditorError[]): boolean
-
-export const SDK_VALIDATION_ERROR_CODES: Record<string, string>
-export type SdkValidationErrorCode = string
-
-export const PROMPT_EDITOR_SDK_CONTRACT_VERSION = 1
-`
-
-writeFileSync('dist-sdk/index.d.ts', dts, 'utf8')
+writeFileSync('dist-sdk/index.d.ts', "export * from './types/sdk/index'\n", 'utf8')
