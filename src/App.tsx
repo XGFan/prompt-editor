@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useAppStore } from './store/store';
+import { clampColumnWidths } from './store/actions';
+import { useFittedColumnWidths } from './hooks/useFittedColumnWidths';
 import { RightPanel } from './components/rightPanel/RightPanel';
 import { FragmentsPanel } from './components/fragments/FragmentsPanel';
 import { PromptTextPanel } from './components/promptText/PromptTextPanel';
@@ -18,8 +20,7 @@ function AppContent() {
     hydrateFromStorage();
   }, [hydrateFromStorage]);
 
-  const libraryWidth = state.ui.columnWidths.library;
-  const fragmentsWidth = state.ui.columnWidths.fragments;
+  const { library: libraryWidth, fragments: fragmentsWidth } = useFittedColumnWidths(containerRef, state.ui.columnWidths);
 
   const updateColumnWidths = useCallback((dFragments: number, dLibrary: number) => {
     pendingDelta.current.fragments += dFragments;
@@ -29,8 +30,8 @@ function AppContent() {
       requestRef.current = requestAnimationFrame(() => {
         if (!containerRef.current) return;
         const totalWidth = containerRef.current.offsetWidth;
-        // Get fresh state to avoid closure staleness
-        const currentWidths = useAppStore.getState().state.ui.columnWidths;
+        // Get fresh state to avoid closure staleness; start from the displayed (fitted) widths
+        const currentWidths = clampColumnWidths({ totalWidth, ...useAppStore.getState().state.ui.columnWidths });
         
         setColumnWidths({
           totalWidth,

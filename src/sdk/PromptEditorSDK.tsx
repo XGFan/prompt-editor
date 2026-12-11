@@ -14,6 +14,8 @@ import { buildPromptText } from '../components/promptText/buildPromptText'
 import { RightPanel } from '../components/rightPanel/RightPanel'
 import { ShortcutHelp } from '../components/ui/ShortcutHelp'
 import { ToastProvider } from '../components/ui/Toast'
+import { useFittedColumnWidths } from '../hooks/useFittedColumnWidths'
+import { clampColumnWidths } from '../store/actions'
 import { useAppStoreSelector, useCurrentAppStoreApi } from '../store/hooks'
 import type { AppStore } from '../store/store'
 import { PromptEditorSDKStoreProvider } from './state'
@@ -210,12 +212,18 @@ function PromptEditorSDKInner(
             return
           }
           const totalWidth = containerRef.current.offsetWidth
-          const currentWidths = storeApi.getState().state.ui.columnWidths
+          // 以实际显示的宽度为起点，写回用户宽度
+          const currentWidths = clampColumnWidths({
+            totalWidth,
+            ...storeApi.getState().state.ui.columnWidths,
+            readOnly: latestReadOnlyRef.current,
+          })
 
           storeApi.getState().setColumnWidths({
             totalWidth,
             fragments: currentWidths.fragments + pendingDelta.current.fragments,
             library: currentWidths.library + pendingDelta.current.library,
+            readOnly: latestReadOnlyRef.current,
           })
 
           pendingDelta.current = { fragments: 0, library: 0 }
@@ -309,8 +317,12 @@ function PromptEditorSDKInner(
     [getValue, requestCancel, requestSave],
   )
 
-  const libraryWidth = useAppStoreSelector((store) => store.state.ui.columnWidths.library)
-  const fragmentsWidth = useAppStoreSelector((store) => store.state.ui.columnWidths.fragments)
+  const columnWidths = useAppStoreSelector((store) => store.state.ui.columnWidths)
+  const { library: libraryWidth, fragments: fragmentsWidth } = useFittedColumnWidths(
+    containerRef,
+    columnWidths,
+    sdkReadOnly,
+  )
 
   const handleLeftResize = useCallback(
     (delta: number) => {
@@ -375,11 +387,15 @@ const PromptEditorSDKInnerWithRef = forwardRef<PromptEditorSDKHandle, PromptEdit
 
 export const PromptEditorSDK = forwardRef<PromptEditorSDKHandle, PromptEditorSDKProps>((props, ref) => {
   return (
-    <PromptEditorSDKStoreProvider>
-      <ToastProvider>
-        <PromptEditorSDKInnerWithRef ref={ref} {...props} />
-      </ToastProvider>
-    </PromptEditorSDKStoreProvider>
+    // dist-sdk/style.css 的选择器都限定在 [data-prompt-editor] 内，toast 容器也要包在里面；
+    // display: contents 让这层不参与宿主布局
+    <div data-prompt-editor="" style={{ display: 'contents' }}>
+      <PromptEditorSDKStoreProvider>
+        <ToastProvider>
+          <PromptEditorSDKInnerWithRef ref={ref} {...props} />
+        </ToastProvider>
+      </PromptEditorSDKStoreProvider>
+    </div>
   )
 })
 

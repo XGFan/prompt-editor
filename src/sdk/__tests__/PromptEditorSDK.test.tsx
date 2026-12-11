@@ -249,4 +249,47 @@ describe('PromptEditorSDK', () => {
     expect(onSave).not.toHaveBeenCalled()
     expect(onError).toHaveBeenCalledTimes(1)
   })
+
+  it('宿主容器变窄只压显示宽度，getValue 里的栏宽不变；变宽后恢复', () => {
+    const notifiers = new Set<() => void>()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly notify: () => void
+        constructor(callback: ResizeObserverCallback) {
+          this.notify = () => callback([], this as unknown as ResizeObserver)
+        }
+        observe() {
+          notifiers.add(this.notify)
+        }
+        unobserve() {}
+        disconnect() {
+          notifiers.delete(this.notify)
+        }
+      },
+    )
+
+    try {
+      const sdkRef = createRef<PromptEditorSDKHandle>()
+      render(
+        <PromptEditorSDK ref={sdkRef} value={buildValue()} initialLibrary={buildLibrary()} onSave={vi.fn()} onCancel={vi.fn()} />,
+      )
+      const root = screen.getByTestId('sdk-editor-root')
+      const resize = (width: number) => {
+        Object.defineProperty(root, 'offsetWidth', { configurable: true, value: width })
+        act(() => notifiers.forEach((notify) => notify()))
+      }
+
+      resize(1100)
+      expect(screen.getByTestId('panel-fragments').style.width).toBe('360px')
+      expect(screen.getByTestId('panel-library').style.width).toBe('372px')
+      expect(sdkRef.current?.getValue().ui?.columnWidths).toEqual({ library: 420, fragments: 640 })
+
+      resize(1600)
+      expect(screen.getByTestId('panel-fragments').style.width).toBe('640px')
+      expect(screen.getByTestId('panel-library').style.width).toBe('420px')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

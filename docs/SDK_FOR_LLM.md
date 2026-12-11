@@ -414,6 +414,8 @@ import { PromptEditorSDK } from 'prompt-editor-sdk'
 import 'prompt-editor-sdk/style.css'
 ```
 
+style.css 的规则都限定在 SDK 最外层的 `[data-prompt-editor]` 内（含 toast），不重置、不覆盖宿主页面；只有 `:root` 上的 `--joy-*` 等变量是全局的。
+
 ---
 
 ## 9) 已知限制（v1）

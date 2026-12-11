@@ -1,0 +1,13 @@
+/* SDK 的样式入口：与 src/index.css 同一套 Tailwind 与 joy 变量，但不带独立应用的 body 样式。
+ * 只扫 src，免得 e2e 夹具里宿主的类混进 SDK 产物。
+ * 构建时 vite.sdk.config.ts 给选择器加上 [data-prompt-editor] 作用域。 */
+@import 'tailwindcss' source('../');
+@import '../styles/joy/tokens.css';
+@import '../styles/joy/shadcn.css';
+
+@theme inline {
+  --radius-sm: var(--joy-radius-sm);
+  --radius-md: var(--joy-radius);
+  --radius-lg: var(--joy-radius-lg);
+  --radius-xl: var(--joy-radius-xl);
+}

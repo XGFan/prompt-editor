@@ -23,10 +23,15 @@ export const defaultActionContext: ActionContext = {
 }
 
 export const COLUMN_MIN_WIDTHS = {
+  // 右栏（片段库）
   library: 260,
+  // 左栏（片段区）
   fragments: 360,
-  right: 300,
+  // 中栏 panel-text 的 min-w-[360px]，加两条 4px 分隔条
+  right: 368,
 } as const
+
+const SPLITTER_WIDTH = 4
 
 export const COLUMN_DEFAULT_RATIO = {
   library: 22,
@@ -666,7 +671,19 @@ export const clampColumnWidths = (params: {
   totalWidth: number
   library: number
   fragments: number
+  // 只读时不渲染右栏和右分隔条，不给它们留宽度
+  readOnly?: boolean
 }): { library: number; fragments: number } => {
+  if (params.readOnly) {
+    const textMin = COLUMN_MIN_WIDTHS.right - SPLITTER_WIDTH
+    const total = Math.max(Math.round(params.totalWidth), COLUMN_MIN_WIDTHS.fragments + textMin)
+    const fragments = Math.max(Math.round(params.fragments), COLUMN_MIN_WIDTHS.fragments)
+    return {
+      library: params.library,
+      fragments: Math.min(fragments, total - textMin),
+    }
+  }
+
   const minTotal = COLUMN_MIN_WIDTHS.library + COLUMN_MIN_WIDTHS.fragments + COLUMN_MIN_WIDTHS.right
   const total = Math.max(Math.round(params.totalWidth), minTotal)
 
@@ -696,7 +713,7 @@ export const clampColumnWidths = (params: {
 
 export const setColumnWidths = (
   state: AppState,
-  params: { totalWidth: number; library: number; fragments: number },
+  params: { totalWidth: number; library: number; fragments: number; readOnly?: boolean },
 ): AppState => {
   const next = clampColumnWidths(params)
   return {

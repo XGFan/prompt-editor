@@ -413,10 +413,21 @@ describe('store/actions', () => {
     })
 
     expect(next.ui.columnWidths.library).toBe(260)
-    expect(next.ui.columnWidths.fragments).toBe(640)
+    expect(next.ui.columnWidths.fragments).toBe(572)
     expect(clampColumnWidths({ totalWidth: 1200, library: 260, fragments: 640 })).toEqual({
       library: 260,
-      fragments: 640,
+      fragments: 572,
+    })
+  })
+
+  it('clampColumnWidths: readOnly reserves only the text column and left splitter', () => {
+    expect(clampColumnWidths({ totalWidth: 1000, library: 420, fragments: 900, readOnly: true })).toEqual({
+      library: 420,
+      fragments: 636,
+    })
+    expect(clampColumnWidths({ totalWidth: 1000, library: 420, fragments: 900 })).toEqual({
+      library: 272,
+      fragments: 360,
     })
   })
 
@@ -424,7 +435,7 @@ describe('store/actions', () => {
     const next = resetColumnWidths(buildBaseState(), { totalWidth: 1000 })
     expect(next.ui.columnWidths).toEqual({
       library: 260,
-      fragments: 440,
+      fragments: 372,
     })
   })
 })

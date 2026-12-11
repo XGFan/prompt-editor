@@ -1,0 +1,2 @@
+/* 宿主页自己的 Tailwind（模拟 banana）：只扫本目录，产出与 SDK 同名的工具类 */
+@import 'tailwindcss' source('./');

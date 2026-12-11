@@ -22,6 +22,8 @@ Import the CSS file in your root entry point (e.g., `main.tsx` or `App.tsx`):
 import "@xgfan/prompt-editor/style.css";
 ```
 
+The stylesheet is scoped to the editor (`[data-prompt-editor]`): it does not reset or restyle the rest of the host page. Only the global `--joy-*` variables are shared.
+
 ### 2. Use the Component
 
 ```tsx
