@@ -1,14 +1,15 @@
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Edit2, Trash2, X } from 'lucide-react'
-import { Button, IconButton, cn } from '../ui/Button'
+import { IconButton, cn } from '../ui/Button'
+import { ConfirmDelete } from '../ui/ConfirmDelete'
 
 interface PromptItemBaseProps {
   itemKey: string
   content: string
   isExpanded: boolean
   onToggleExpand: () => void
-  onSaveContent: (nextContent: string) => void
-  onDeleteItem: () => void
+  onSaveContent: (nextContent: string) => unknown
+  onDeleteItem: () => unknown
   renderContent?: (content: string) => React.ReactNode
   dragHandle?: React.ReactNode
   extraActionsBefore?: React.ReactNode
@@ -50,7 +51,6 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
     const textareaRef = useRef<HTMLTextAreaElement>(null)
     const internalRef = useRef<HTMLDivElement>(null)
     const autoEditHandledRef = useRef(false)
-    const deleteTimeoutRef = useRef<number | null>(null)
 
     const adjustHeight = useCallback((_val?: string) => {
       if (!textareaRef.current) return
@@ -102,32 +102,6 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
     useEffect(() => {
       if (isEditing) adjustHeight(editValue)
     }, [editValue, isEditing, adjustHeight])
-
-    const handleDeleteClick = (e: React.MouseEvent) => {
-      e.stopPropagation()
-      if (readOnly) return
-      if (deleteConfirm) {
-        onDeleteItem()
-        setDeleteConfirm(false)
-      } else {
-        setDeleteConfirm(true)
-        deleteTimeoutRef.current = window.setTimeout(() => {
-          setDeleteConfirm(false)
-        }, 3000)
-      }
-    }
-
-    useEffect(() => {
-      if (!deleteConfirm) return
-      const handleEsc = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setDeleteConfirm(false)
-          if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current)
-        }
-      }
-      window.addEventListener('keydown', handleEsc)
-      return () => window.removeEventListener('keydown', handleEsc)
-    }, [deleteConfirm])
 
     const handleSave = () => {
       if (readOnly) {
@@ -224,7 +198,6 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
         )}
         {...props}
         {...(viewTestId ? { 'data-testid': viewTestId } : {})}
-        onMouseLeave={() => deleteConfirm && setDeleteConfirm(false)}
       >
         {dragHandle && (
           <div className="flex-none mt-0.5 text-joy-faint cursor-grab active:cursor-grabbing hover:text-joy-muted">
@@ -268,25 +241,22 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
                 </>
               )}
 
-              {deleteConfirm ? (
-                <Button
-                  size="sm"
-                  variant="danger"
-                  onClick={handleDeleteClick}
-                  title="确认删除"
-                >
-                  确认删除
-                </Button>
-              ) : (
-                <IconButton
-                  size="sm"
-                  onClick={handleDeleteClick}
-                  title="删除"
-                  className="text-joy-faint hover:text-joy-err-text hover:bg-joy-err-soft"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </IconButton>
-              )}
+              <ConfirmDelete
+                cancelSide="end"
+                onOpenChange={setDeleteConfirm}
+                onConfirm={onDeleteItem}
+                renderTrigger={({ ref, onClick }) => (
+                  <IconButton
+                    ref={ref}
+                    size="sm"
+                    onClick={onClick}
+                    title="删除"
+                    className="text-joy-faint hover:text-joy-err-text hover:bg-joy-err-soft"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </IconButton>
+                )}
+              />
             </div>
           )}
         </div>

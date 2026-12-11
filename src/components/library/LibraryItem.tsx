@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react'
 import type { PromptItem, GroupId } from '../../domain/types'
 import { useAppStoreSelector } from '../../store/hooks'
-import { useToast } from '../ui/Toast'
+import { useReportFailure, useToast } from '../ui/Toast'
 import { IconButton } from '../ui/Button'
 import { ArrowLeft, Copy } from 'lucide-react'
 import { PromptItemBase } from '../common/PromptItemBase'
@@ -21,13 +21,15 @@ export const LibraryItem = forwardRef<HTMLDivElement, LibraryItemProps>(
     const { editPromptContent, deletePrompt, duplicatePrompt, addLibraryPromptToFragments, sessionUi, togglePromptExpanded } =
       useAppStoreSelector((s) => s)
     const { showToast } = useToast()
+    const report = useReportFailure()
 
     const isExpanded = sessionUi.expandedPromptIds.includes(prompt.id)
 
-    const handleDuplicate = (e: React.MouseEvent) => {
+    const handleDuplicate = async (e: React.MouseEvent) => {
       e.stopPropagation()
-      duplicatePrompt({ area: 'library', groupId, promptId: prompt.id })
-      showToast('已复制', 'success')
+      if (await report(duplicatePrompt({ area: 'library', groupId, promptId: prompt.id }), '复制失败')) {
+        showToast('已复制', 'success')
+      }
     }
 
     const handleAddToFragments = async (e: React.MouseEvent) => {
@@ -85,8 +87,10 @@ export const LibraryItem = forwardRef<HTMLDivElement, LibraryItemProps>(
         content={prompt.content}
         isExpanded={isExpanded}
         onToggleExpand={() => togglePromptExpanded(prompt.id)}
-        onSaveContent={(nextContent) => editPromptContent({ area: 'library', promptId: prompt.id, content: nextContent })}
-        onDeleteItem={() => deletePrompt({ area: 'library', groupId, promptId: prompt.id })}
+        onSaveContent={(nextContent) =>
+          report(editPromptContent({ area: 'library', promptId: prompt.id, content: nextContent }), '保存失败')
+        }
+        onDeleteItem={() => report(deletePrompt({ area: 'library', groupId, promptId: prompt.id }), '删除失败')}
         renderContent={renderContent}
         dragHandle={dragHandle}
         readOnly={readOnly}

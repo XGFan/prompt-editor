@@ -24,6 +24,24 @@ export function useToast() {
   return context;
 }
 
+/** 等 store 动作完成，失败时就近弹出错误提示；返回是否成功 */
+export function useReportFailure() {
+  const { showToast } = useToast();
+  return useCallback(
+    async (action: Promise<unknown>, message: string) => {
+      try {
+        await action;
+        return true;
+      } catch (error) {
+        console.error(error);
+        showToast(message, 'error');
+        return false;
+      }
+    },
+    [showToast],
+  );
+}
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   

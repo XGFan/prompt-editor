@@ -6,7 +6,8 @@ import { Button, IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { Input } from '../ui/Input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/Tabs';
-import { useToast } from '../ui/Toast';
+import { useReportFailure, useToast } from '../ui/Toast';
+import { ConfirmDelete } from '../ui/ConfirmDelete';
 import { useHotkeys } from '../../hooks/useHotkeys';
 import { Search, Plus, Download, Upload, FolderPlus, GripVertical, MoreHorizontal, Trash2, Pencil } from 'lucide-react';
 import { 
@@ -50,14 +51,12 @@ interface LibraryTabRowProps {
   count: number;
   readOnly: boolean;
   isMenuOpen: boolean;
-  isDeleteConfirm: boolean;
   isRenaming: boolean;
   onRenameStart: (groupId: GroupId) => void;
   onRenameSubmit: (groupId: GroupId, newName: string) => void;
   onRenameCancel: () => void;
   onToggleMenu: (groupId: GroupId) => void;
-  onDeleteGroup: (groupId: GroupId) => void;
-  onCancelDelete: () => void;
+  onDeleteGroup: (groupId: GroupId) => Promise<unknown>;
 }
 
 function LibraryTabRow({
@@ -66,14 +65,12 @@ function LibraryTabRow({
   count,
   readOnly,
   isMenuOpen,
-  isDeleteConfirm,
   isRenaming,
   onRenameStart,
   onRenameSubmit,
   onRenameCancel,
   onToggleMenu,
   onDeleteGroup,
-  onCancelDelete,
 }: LibraryTabRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: groupId,
@@ -116,9 +113,6 @@ function LibraryTabRow({
       className={`group relative w-full ${isDragging ? 'z-50' : ''}`}
       data-testid={`library-group-${groupName}`}
       onMouseLeave={() => {
-        if (isDeleteConfirm) {
-          onCancelDelete();
-        }
         if (isMenuOpen) {
           onToggleMenu(groupId);
         }
@@ -186,7 +180,7 @@ function LibraryTabRow({
                   <div className="absolute right-0 top-full z-30 mt-1 w-32 rounded-lg bg-joy-surface p-1 shadow-md text-left">
                     <button
                       type="button"
-                      className="w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-center gap-2 text-joy-fg hover:bg-joy-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
+                      className="w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-start gap-2 text-joy-fg hover:bg-joy-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
                       onClick={(e) => {
                         e.stopPropagation();
                         onRenameStart(groupId);
@@ -195,27 +189,22 @@ function LibraryTabRow({
                       <Pencil className="w-3.5 h-3.5" />
                       重命名
                     </button>
-                    <button
-                      type="button"
-                      className={`w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus ${
-                        isDeleteConfirm ? 'bg-joy-err-fill text-joy-on-err hover:opacity-90' : 'text-joy-err-text hover:bg-joy-err-soft'
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteGroup(groupId);
-                      }}
-                    >
-                      {isDeleteConfirm ? (
-                        <span className="font-medium whitespace-nowrap">
-                          确认
-                        </span>
-                      ) : (
-                        <>
+                    <ConfirmDelete
+                      cancelSide="start"
+                      className="h-(--joy-row) px-1"
+                      onConfirm={() => onDeleteGroup(groupId)}
+                      renderTrigger={({ ref, onClick }) => (
+                        <button
+                          ref={ref}
+                          type="button"
+                          className="w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-start gap-2 text-joy-err-text hover:bg-joy-err-soft focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
+                          onClick={onClick}
+                        >
                           <Trash2 className="w-3.5 h-3.5" />
                           删除
-                        </>
+                        </button>
                       )}
-                    </button>
+                    />
                 </div>
               )}
             </div>
@@ -240,6 +229,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
   } = useAppStoreSelector((s) => s);
   const appStoreApi = useCurrentAppStoreApi();
   const { showToast } = useToast();
+  const report = useReportFailure();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -248,7 +238,6 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
   const [newGroupName, setNewGroupName] = useState('');
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
   const [menuOpenGroupId, setMenuOpenGroupId] = useState<GroupId | null>(null);
-  const [deleteConfirmGroupId, setDeleteConfirmGroupId] = useState<GroupId | null>(null);
   const [renamingGroupId, setRenamingGroupId] = useState<GroupId | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeType, setActiveType] = useState<'GROUP' | 'PROMPT' | null>(null);
@@ -256,7 +245,6 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const newGroupInputRef = useRef<HTMLInputElement>(null);
-  const deleteTimeoutRef = useRef<number | undefined>(undefined);
 
   const groupOrder = state.library.groupOrder;
   const persistedActiveLibraryGroupId = state.ui.activeLibraryGroupId as GroupId | null;
@@ -297,14 +285,6 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
       },
     }));
   }, [activeGroupId, appStoreApi, state.ui.activeLibraryGroupId]);
-
-  useEffect(() => {
-    return () => {
-      if (deleteTimeoutRef.current) {
-        window.clearTimeout(deleteTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -446,37 +426,22 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
     }));
   };
 
-  const handleCreatePromptInGroup = (groupId: GroupId) => {
+  const handleCreatePromptInGroup = async (groupId: GroupId) => {
     if (readOnly) return;
-    createPrompt({ area: 'library', groupId, content: '' });
-    setActiveGroupId(groupId);
+    if (await report(createPrompt({ area: 'library', groupId, content: '' }), '新建片段失败')) {
+      setActiveGroupId(groupId);
+    }
   };
 
   const handleToggleGroupMenu = (groupId: GroupId) => {
-    setDeleteConfirmGroupId(null);
     setMenuOpenGroupId((prev) => (prev === groupId ? null : groupId));
   };
 
-  const handleDeleteGroupFromMenu = (groupId: GroupId) => {
+  const handleDeleteGroupFromMenu = async (groupId: GroupId) => {
     if (readOnly) return;
-
-    if (deleteConfirmGroupId === groupId) {
-      deleteGroup({ area: 'library', groupId });
-      setDeleteConfirmGroupId(null);
+    if (await report(deleteGroup({ area: 'library', groupId }), '删除失败')) {
       setMenuOpenGroupId(null);
-      if (deleteTimeoutRef.current) {
-        window.clearTimeout(deleteTimeoutRef.current);
-      }
-      return;
     }
-
-    setDeleteConfirmGroupId(groupId);
-    if (deleteTimeoutRef.current) {
-      window.clearTimeout(deleteTimeoutRef.current);
-    }
-    deleteTimeoutRef.current = window.setTimeout(() => {
-      setDeleteConfirmGroupId(null);
-    }, 3000);
   };
 
   const handleRenameStart = (groupId: GroupId) => {
@@ -520,7 +485,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
     setActiveType(type);
   };
 
-  const handleDragOver = (event: DragOverEvent) => {
+  const handleDragOver = async (event: DragOverEvent) => {
     if (readOnly) return;
     const { active, over } = event;
     const overId = over?.id;
@@ -553,16 +518,19 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
       overIndex = overGroup.promptIds.indexOf(overId as PromptId) + modifier;
     }
 
-    movePrompt({
-      area: 'library',
-      fromGroupId: activeContainer,
-      toGroupId: overContainer,
-      promptId: active.id as PromptId,
-      targetIndex: overIndex,
-    });
+    await report(
+      movePrompt({
+        area: 'library',
+        fromGroupId: activeContainer,
+        toGroupId: overContainer,
+        promptId: active.id as PromptId,
+        targetIndex: overIndex,
+      }),
+      '移动失败',
+    );
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     if (readOnly) return;
     const { active, over } = event;
     if (!over) {
@@ -586,11 +554,14 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
       const oldIndex = state.library.groupOrder.indexOf(activeGroupId);
       const newIndex = state.library.groupOrder.indexOf(overGroupId);
       if (oldIndex !== -1 && newIndex !== -1) {
-        reorderGroup({
-          area: 'library',
-          sourceIndex: oldIndex,
-          targetIndex: newIndex,
-        });
+        await report(
+          reorderGroup({
+            area: 'library',
+            sourceIndex: oldIndex,
+            targetIndex: newIndex,
+          }),
+          '排序失败',
+        );
       }
     } else {
       const activeContainer = findContainer(active.id as string);
@@ -610,19 +581,22 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
         }
 
         if (activeIndex !== overIndex && overIndex !== -1) {
-          reorderPromptWithinGroup({
-            area: 'library',
-            groupId: activeContainer,
-            sourceIndex: activeIndex,
-            targetIndex: overIndex,
-          });
+          await report(
+            reorderPromptWithinGroup({
+              area: 'library',
+              groupId: activeContainer,
+              sourceIndex: activeIndex,
+              targetIndex: overIndex,
+            }),
+            '排序失败',
+          );
         }
       }
     }
 
     setActiveId(null);
     setActiveType(null);
-    save();
+    await report(save(), '保存失败');
   };
 
   const handleDragCancel = () => {
@@ -633,10 +607,6 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
   const activeGroup = activeType === 'GROUP' && activeId ? state.library.groups[activeId as GroupId] : null;
   const activePrompt = activeType === 'PROMPT' && activeId ? state.library.prompts[activeId as PromptId] : null;
   const activePromptGroupId = activeType === 'PROMPT' && activeId ? findContainer(activeId) : null;
-
-  const handleCancelDeleteGroup = () => {
-    setDeleteConfirmGroupId(null);
-  };
 
   return (
     <DndContext
@@ -700,14 +670,12 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                               count={visiblePromptsByGroup[groupId]?.length ?? 0}
                               readOnly={readOnly}
                               isMenuOpen={menuOpenGroupId === groupId}
-                              isDeleteConfirm={deleteConfirmGroupId === groupId}
                               isRenaming={renamingGroupId === groupId}
                               onRenameStart={handleRenameStart}
                               onRenameSubmit={handleRenameSubmit}
                               onRenameCancel={handleRenameCancel}
                               onToggleMenu={handleToggleGroupMenu}
                               onDeleteGroup={handleDeleteGroupFromMenu}
-                              onCancelDelete={handleCancelDeleteGroup}
                             />
                           );
                         })}
@@ -758,6 +726,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                           <div className="relative flex-1">
                             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-joy-muted" />
                             <Input
+                              ref={searchInputRef}
                               type="text"
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}

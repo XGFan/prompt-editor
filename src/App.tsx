@@ -5,7 +5,7 @@ import { useFittedColumnWidths } from './hooks/useFittedColumnWidths';
 import { RightPanel } from './components/rightPanel/RightPanel';
 import { FragmentsPanel } from './components/fragments/FragmentsPanel';
 import { PromptTextPanel } from './components/promptText/PromptTextPanel';
-import { ToastProvider } from './components/ui/Toast';
+import { ToastProvider, useReportFailure } from './components/ui/Toast';
 import { Splitter } from './components/layout/Splitter';
 import { ShortcutHelp } from './components/ui/ShortcutHelp';
 import { HostSdkIntegrationDemo } from './sdk/demo/HostSdkIntegrationDemo';
@@ -15,10 +15,11 @@ function AppContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<number>();
   const pendingDelta = useRef({ fragments: 0, library: 0 });
+  const report = useReportFailure();
   
   useEffect(() => {
-    hydrateFromStorage();
-  }, [hydrateFromStorage]);
+    report(hydrateFromStorage(), '读取本地数据失败');
+  }, [hydrateFromStorage, report]);
 
   const { library: libraryWidth, fragments: fragmentsWidth } = useFittedColumnWidths(containerRef, state.ui.columnWidths);
 
@@ -55,15 +56,15 @@ function AppContent() {
   }, [updateColumnWidths]);
 
   const handleResizeEnd = useCallback(() => {
-    save();
-  }, [save]);
+    report(save(), '保存失败');
+  }, [report, save]);
 
   const handleReset = useCallback(() => {
     if (!containerRef.current) return;
     resetColumnWidths({ totalWidth: containerRef.current.offsetWidth });
     // Save after reset
-    requestAnimationFrame(() => save());
-  }, [resetColumnWidths, save]);
+    requestAnimationFrame(() => report(save(), '保存失败'));
+  }, [report, resetColumnWidths, save]);
 
   return (
     <div ref={containerRef} className="relative flex h-screen w-full overflow-hidden bg-joy-bg-subtle font-sans text-sm text-joy-fg antialiased" data-testid="panel-container">

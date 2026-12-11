@@ -150,7 +150,7 @@ describe('SavedPromptsPanel', () => {
     expect(screen.getByDisplayValue('Prompt B')).toBeInTheDocument();
   });
 
-  it('handles deletion confirmation timeout', async () => {
+  it('keeps the deletion confirmation open instead of reverting after 3 seconds', async () => {
     vi.useFakeTimers();
     render(
       <ToastProvider>
@@ -167,17 +167,17 @@ describe('SavedPromptsPanel', () => {
     const id = state.savedPrompts.order[0];
     const deleteBtn = screen.getByTestId(`saved-prompts-delete-${id}`);
     
-    // First click -> Confirm mode
+    // First click -> Confirm mode, focus on 取消
     fireEvent.click(deleteBtn);
     expect(screen.getByText('确认删除')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '取消' })).toHaveFocus();
 
-    // Wait 3.1s
+    // Wait 3.1s: no auto revert
     await act(async () => {
       vi.advanceTimersByTime(3100);
     });
     
-    // Need to trigger a re-render or check after timers
-    expect(screen.queryByText('确认删除')).not.toBeInTheDocument();
+    expect(screen.getByText('确认删除')).toBeInTheDocument();
     
     vi.useRealTimers();
   });
@@ -202,10 +202,11 @@ describe('SavedPromptsPanel', () => {
     fireEvent.click(deleteBtn);
     expect(screen.getByText('确认删除')).toBeInTheDocument();
 
-    // Press Escape
-    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    // Press Escape on the focused 取消
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape', code: 'Escape' });
     
     expect(screen.queryByText('确认删除')).not.toBeInTheDocument();
+    expect(screen.getByTestId(`saved-prompts-delete-${id}`)).toHaveFocus();
   });
 
   it('allows loading a prompt into fragments (replaces existing)', () => {

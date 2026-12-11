@@ -73,7 +73,9 @@ describe('LibraryPanel', () => {
     });
 
     const addPromptBtn = screen.getByTitle('新建片段');
-    fireEvent.click(addPromptBtn);
+    await act(async () => {
+      fireEvent.click(addPromptBtn);
+    });
 
     const textarea = screen.getByPlaceholderText('输入内容...');
     fireEvent.change(textarea, { target: { value: 'Hello World' } });

@@ -3,7 +3,8 @@ import { useAppStoreSelector } from '../../store/hooks';
 import type { PromptGroup, PromptItem } from '../../domain/types';
 import { SortableFragmentItem } from './SortableFragmentItem';
 import { IconButton } from '../ui/Button';
-import { useToast } from '../ui/Toast';
+import { useReportFailure, useToast } from '../ui/Toast';
+import { ConfirmDelete } from '../ui/ConfirmDelete';
 import { Input } from '../ui/Input';
 import { ChevronRight, Plus, MoreHorizontal, Trash2, Edit2, GripVertical } from 'lucide-react';
 import { cn } from '../ui/Button';
@@ -28,14 +29,13 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
     renameGroup 
   } = useAppStoreSelector((s) => s);
   const { showToast } = useToast();
+  const report = useReportFailure();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(group.name);
   
   const menuRef = useRef<HTMLDivElement>(null);
-  const deleteTimeoutRef = useRef<number>();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -81,7 +81,6 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
-      if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
     };
   }, []);
 
@@ -92,27 +91,21 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
     }
   }, [isRenaming]);
 
-  const handleCreatePrompt = (e: React.MouseEvent) => {
+  const toggleCollapsed = () => report(toggleGroupCollapsed({ area: 'fragments', groupId: group.id }), '展开或收起失败');
+
+  const handleCreatePrompt = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (readOnly) return;
-    createPrompt({ area: 'fragments', groupId: group.id, content: '' });
+    if (!(await report(createPrompt({ area: 'fragments', groupId: group.id, content: '' }), '新建片段失败'))) return;
     if (group.collapsed) {
-      toggleGroupCollapsed({ area: 'fragments', groupId: group.id });
+      await toggleCollapsed();
     }
   };
 
-  const handleDeleteGroup = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteGroup = async () => {
     if (readOnly) return;
-    if (deleteConfirm) {
-      deleteGroup({ area: 'fragments', groupId: group.id });
-      setDeleteConfirm(false);
+    if (await report(deleteGroup({ area: 'fragments', groupId: group.id }), '删除失败')) {
       setMenuOpen(false);
-    } else {
-      setDeleteConfirm(true);
-      deleteTimeoutRef.current = window.setTimeout(() => {
-        setDeleteConfirm(false);
-      }, 3000);
     }
   };
 
@@ -174,11 +167,11 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
           role="button"
           tabIndex={0}
           className="flex-1 flex items-center gap-1 min-w-0 h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus rounded-sm px-1"
-          onClick={() => !isRenaming && toggleGroupCollapsed({ area: 'fragments', groupId: group.id })}
+          onClick={() => !isRenaming && toggleCollapsed()}
           onKeyDown={(e) => {
             if ((e.key === 'Enter' || e.key === ' ') && !isRenaming) {
               e.preventDefault();
-              toggleGroupCollapsed({ area: 'fragments', groupId: group.id });
+              toggleCollapsed();
             }
           }}
           aria-expanded={!group.collapsed}
@@ -241,7 +234,6 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
                     onClick={(e) => {
                       e.stopPropagation();
                       setMenuOpen(!menuOpen);
-                      setDeleteConfirm(false);
                     }}
                     title="菜单"
                   >
@@ -263,27 +255,22 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
                         重命名
                       </button>
                       
-                      <button
-                        type="button"
-                        className={cn(
-                          "w-full h-(--joy-row) rounded-sm text-left px-2 text-sm flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus",
-                          deleteConfirm 
-                            ? "bg-joy-err-fill text-joy-on-err hover:opacity-90" 
-                            : "text-joy-err-text hover:bg-joy-err-soft"
-                        )}
-                        onClick={handleDeleteGroup}
-                      >
-                        {deleteConfirm ? (
-                          <span className="font-medium whitespace-nowrap">
-                            确认
-                          </span>
-                        ) : (
-                          <>
+                      <ConfirmDelete
+                        cancelSide="start"
+                        className="h-(--joy-row) px-1"
+                        onConfirm={handleDeleteGroup}
+                        renderTrigger={({ ref, onClick }) => (
+                          <button
+                            ref={ref}
+                            type="button"
+                            className="w-full h-(--joy-row) rounded-sm text-left px-2 text-sm flex items-center gap-2 transition-colors text-joy-err-text hover:bg-joy-err-soft focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
+                            onClick={onClick}
+                          >
                             <Trash2 className="w-3.5 h-3.5" />
                             删除
-                          </>
+                          </button>
                         )}
-                      </button>
+                      />
                     </div>
                   )}
                 </div>

@@ -103,17 +103,16 @@ test('deletion confirmation interactions', async ({ page }) => {
   await item.hover()
   const deleteBtn = item.getByTestId(/^saved-prompts-delete-/)
   
-  // Timeout test
+  // No auto revert: still confirming after 3.5s
   await deleteBtn.click()
   await expect(item.getByText('确认删除')).toBeVisible()
   await page.waitForTimeout(3500)
-  await expect(item.getByText('确认删除')).not.toBeVisible()
+  await expect(item.getByText('确认删除')).toBeVisible()
 
   // Esc cancellation test
-  await deleteBtn.click()
-  await expect(item.getByText('确认删除')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(item.getByText('确认删除')).not.toBeVisible()
+  await expect(deleteBtn).toBeFocused()
 
   // Actual delete
   await deleteBtn.click()

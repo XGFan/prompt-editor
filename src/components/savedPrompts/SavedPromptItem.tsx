@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppStoreSelector } from '../../store/hooks';
-import { useToast } from '../ui/Toast';
+import { useReportFailure, useToast } from '../ui/Toast';
+import { ConfirmDelete } from '../ui/ConfirmDelete';
 import type { SavedPrompt } from '../../domain/types';
 import { IconButton } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -20,22 +21,15 @@ export function SavedPromptItem({ prompt, className }: SavedPromptItemProps) {
     deleteSavedPrompt 
   } = useAppStoreSelector((s) => s);
   const { showToast } = useToast();
+  const report = useReportFailure();
 
   const [isRenaming, setIsRenaming] = useState(false);
   const [isEditingTags, setIsEditingTags] = useState(false);
   const [nameValue, setNameValue] = useState(prompt.name);
   const [tagsValue, setTagsValue] = useState(prompt.tags.join(', '));
-  const [deleteConfirm, setDeleteConfirm] = useState(false);
-  const deleteTimeoutRef = useRef<number>();
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const tagsInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     if (isRenaming && nameInputRef.current) {
@@ -50,20 +44,8 @@ export function SavedPromptItem({ prompt, className }: SavedPromptItemProps) {
   }, [isEditingTags]);
 
   const handleLoad = async () => {
-    await loadSavedPromptToFragments({ savedPromptId: prompt.id });
-    showToast('已加载到片段区', 'success');
-  };
-
-  const handleDeleteClick = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (deleteConfirm) {
-      await deleteSavedPrompt({ savedPromptId: prompt.id });
-      setDeleteConfirm(false);
-    } else {
-      setDeleteConfirm(true);
-      deleteTimeoutRef.current = window.setTimeout(() => {
-        setDeleteConfirm(false);
-      }, 3000);
+    if (await report(loadSavedPromptToFragments({ savedPromptId: prompt.id }), '加载失败')) {
+      showToast('已加载到片段区', 'success');
     }
   };
 
@@ -88,18 +70,6 @@ export function SavedPromptItem({ prompt, className }: SavedPromptItemProps) {
       showToast(e.message || '修改标签失败', 'error');
     }
   };
-
-  useEffect(() => {
-    if (!deleteConfirm) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setDeleteConfirm(false);
-        if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
-      }
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [deleteConfirm]);
 
   const handleRenameCancel = () => {
     setNameValue(prompt.name);
@@ -188,20 +158,22 @@ export function SavedPromptItem({ prompt, className }: SavedPromptItemProps) {
             >
               <Edit2 className="w-3.5 h-3.5" />
             </IconButton>
-             <button
-              type="button"
-              onClick={handleDeleteClick}
-              data-testid={`saved-prompts-delete-${prompt.id}`}
-              className={cn(
-                "inline-flex items-center justify-center h-(--joy-control-sm) rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus",
-                deleteConfirm 
-                  ? "bg-joy-err-fill text-joy-on-err hover:opacity-90 w-auto" 
-                  : "bg-transparent text-joy-faint hover:text-joy-err-text hover:bg-joy-err-soft w-(--joy-control-sm)"
+            <ConfirmDelete
+              cancelSide="end"
+              onConfirm={() => report(deleteSavedPrompt({ savedPromptId: prompt.id }), '删除失败')}
+              renderTrigger={({ ref, onClick }) => (
+                <IconButton
+                  ref={ref}
+                  size="sm"
+                  onClick={onClick}
+                  data-testid={`saved-prompts-delete-${prompt.id}`}
+                  title="删除"
+                  className="text-joy-faint hover:text-joy-err-text hover:bg-joy-err-soft"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </IconButton>
               )}
-              title={deleteConfirm ? "确认删除" : "删除"}
-            >
-              {deleteConfirm ? "确认删除" : <Trash2 className="w-3.5 h-3.5" />}
-            </button>
+            />
           </div>
         )}
       </div>

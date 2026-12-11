@@ -3,7 +3,7 @@ import { useAppStoreSelector } from '../../store/hooks';
 import { FragmentsGroup } from './FragmentsGroup';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { useToast } from '../ui/Toast';
+import { useReportFailure, useToast } from '../ui/Toast';
 import { Plus, FolderPlus, GripVertical } from 'lucide-react';
 import { 
   DndContext, 
@@ -48,6 +48,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
     save
   } = useAppStoreSelector((s) => s);
   const { showToast } = useToast();
+  const report = useReportFailure();
   
   const [newGroupName, setNewGroupName] = useState('');
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
@@ -119,7 +120,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
     setActiveType(type);
   };
 
-  const handleDragOver = (event: DragOverEvent) => {
+  const handleDragOver = async (event: DragOverEvent) => {
     if (readOnly) return;
     const { active, over } = event;
     const overId = over?.id;
@@ -151,16 +152,19 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
       overIndex = overGroup.promptIds.indexOf(overId as PromptId) + modifier;
     }
 
-    movePrompt({
-      area: 'fragments',
-      fromGroupId: activeContainer,
-      toGroupId: overContainer,
-      promptId: active.id as PromptId,
-      targetIndex: overIndex,
-    });
+    await report(
+      movePrompt({
+        area: 'fragments',
+        fromGroupId: activeContainer,
+        toGroupId: overContainer,
+        promptId: active.id as PromptId,
+        targetIndex: overIndex,
+      }),
+      '移动失败',
+    );
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     if (readOnly) return;
     const { active, over } = event;
     
@@ -185,11 +189,14 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
       const oldIndex = state.fragments.groupOrder.indexOf(activeGroupId);
       const newIndex = state.fragments.groupOrder.indexOf(overGroupId);
       if (oldIndex !== -1 && newIndex !== -1) {
-        reorderGroup({
-          area: 'fragments',
-          sourceIndex: oldIndex,
-          targetIndex: newIndex,
-        });
+        await report(
+          reorderGroup({
+            area: 'fragments',
+            sourceIndex: oldIndex,
+            targetIndex: newIndex,
+          }),
+          '排序失败',
+        );
       }
     } else {
       const activeContainer = findContainer(active.id as string);
@@ -209,19 +216,22 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
         }
 
         if (activeIndex !== overIndex && overIndex !== -1) {
-          reorderPromptWithinGroup({
-            area: 'fragments',
-            groupId: activeContainer,
-            sourceIndex: activeIndex,
-            targetIndex: overIndex,
-          });
+          await report(
+            reorderPromptWithinGroup({
+              area: 'fragments',
+              groupId: activeContainer,
+              sourceIndex: activeIndex,
+              targetIndex: overIndex,
+            }),
+            '排序失败',
+          );
         }
       }
     }
 
     setActiveId(null);
     setActiveType(null);
-    save();
+    await report(save(), '保存失败');
   };
 
   const activeGroup = activeType === 'GROUP' && activeId ? state.fragments.groups[activeId as GroupId] : null;
