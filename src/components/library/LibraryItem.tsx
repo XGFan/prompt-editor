@@ -67,7 +67,7 @@ export const LibraryItem = forwardRef<HTMLDivElement, LibraryItemProps>(
         <span>
           {parts.map((part, i) =>
             part.toLowerCase() === lowerQuery ? (
-              <span key={`${prompt.id}-${i}-${part}`} className="bg-yellow-200 text-gray-900 font-medium rounded-sm px-0.5">
+              <span key={`${prompt.id}-${i}-${part}`} className="bg-joy-accent-soft text-joy-fg font-medium rounded-sm px-0.5">
                 {part}
               </span>
             ) : (
@@ -91,7 +91,7 @@ export const LibraryItem = forwardRef<HTMLDivElement, LibraryItemProps>(
         dragHandle={dragHandle}
         readOnly={readOnly}
         extraActionsBefore={!readOnly ? (
-          <IconButton size="sm" onClick={handleAddToFragments} title="加入片段区" className="text-blue-600 hover:bg-blue-50">
+          <IconButton size="sm" onClick={handleAddToFragments} title="加入片段区" className="text-joy-accent-text hover:bg-joy-accent-soft">
             <ArrowLeft className="w-3.5 h-3.5" />
           </IconButton>
         ) : null}

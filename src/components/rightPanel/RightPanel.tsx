@@ -14,10 +14,10 @@ export function RightPanel({ hideFinished = false, readOnly = false }: RightPane
 
   if (hideFinished) {
     return (
-      <div className="flex flex-col h-full bg-white overflow-hidden">
-        <div className="flex flex-col gap-2 p-3 border-b border-gray-100 bg-gray-50/50 shrink-0">
+      <div className="flex flex-col h-full bg-joy-bg overflow-hidden">
+        <div className="flex flex-col justify-center h-(--joy-header) px-3 border-b border-joy-border bg-joy-bg-subtle shrink-0">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-700">片段库</span>
+            <span className="text-sm font-semibold text-joy-fg">片段库</span>
           </div>
         </div>
         <div className="flex-1 overflow-hidden relative">
@@ -28,8 +28,8 @@ export function RightPanel({ hideFinished = false, readOnly = false }: RightPane
   }
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-full bg-white overflow-hidden">
-      <div className="h-12 px-2 flex items-center bg-white border-b border-gray-200 shrink-0">
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-full bg-joy-bg overflow-hidden">
+      <div className="h-(--joy-header) px-2 flex items-center bg-joy-bg border-b border-joy-border shrink-0">
         <TabsList className={`grid w-full ${hideFinished ? 'grid-cols-1' : 'grid-cols-2'}`}>
           <TabsTrigger value="fragments" className="flex items-center gap-2">
             <BookOpen className="w-4 h-4" />
@@ -50,7 +50,7 @@ export function RightPanel({ hideFinished = false, readOnly = false }: RightPane
           </TabsContent>
 
           {!hideFinished && (
-            <TabsContent value="finished" forceMount className="mt-0 h-full w-full absolute inset-0 bg-gray-50">
+            <TabsContent value="finished" forceMount className="mt-0 h-full w-full absolute inset-0 bg-joy-bg-subtle">
               <SavedPromptsPanel />
             </TabsContent>
           )}

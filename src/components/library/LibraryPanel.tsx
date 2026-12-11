@@ -4,6 +4,7 @@ import { exportLibraryToJson, importLibraryFromJson, previewLibraryJson } from '
 import { SortableLibraryItem } from './SortableLibraryItem';
 import { Button, IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { Input } from '../ui/Input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/Tabs';
 import { useToast } from '../ui/Toast';
 import { useHotkeys } from '../../hooks/useHotkeys';
@@ -112,7 +113,7 @@ function LibraryTabRow({
         opacity: isDragging ? 0.4 : 1,
         zIndex: isDragging ? 50 : 'auto',
       }}
-      className={`group relative w-full my-0.5 ${isDragging ? 'z-50' : ''}`}
+      className={`group relative w-full ${isDragging ? 'z-50' : ''}`}
       data-testid={`library-group-${groupName}`}
       onMouseLeave={() => {
         if (isDeleteConfirm) {
@@ -126,24 +127,21 @@ function LibraryTabRow({
       <TabsTrigger
         value={groupId}
         data-testid={`library-tab-${groupId}`}
-        className={`relative w-full flex items-center gap-2 rounded-l-md rounded-r-none border border-transparent py-2 pl-2 group-hover:pl-7 pr-4 text-sm font-medium outline-none transition-all duration-200
-          hover:bg-gray-200/50 
-          focus-visible:ring-2 focus-visible:ring-blue-500 
-          data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:border-gray-200 data-[state=active]:border-r-transparent data-[state=active]:-mr-[1px] data-[state=active]:z-10 data-[state=active]:shadow-sm
-          ${isOver && !isDragging ? 'bg-blue-50 ring-2 ring-blue-200' : ''}
+        className={`relative w-full flex items-center gap-2 h-(--joy-row) pl-2 group-hover:pl-7 pr-8
+          ${isOver && !isDragging ? 'bg-joy-accent-soft' : ''}
         `}
         title={groupName}
         disabled={isRenaming}
       >
         {isRenaming ? (
-          <input
+          <Input
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             autoFocus
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 min-w-0 h-5 px-1 text-sm bg-white border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-gray-900"
+            className="flex-1 h-(--joy-control-sm) px-1"
           />
         ) : (
           <span className="flex-1 truncate text-left">
@@ -151,7 +149,7 @@ function LibraryTabRow({
           </span>
         )}
         
-        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 group-data-[state=active]:text-blue-500 font-mono group-hover:opacity-0 transition-opacity">
+        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-normal text-joy-muted tabular-nums group-hover:opacity-0 group-focus-within:opacity-0 transition-opacity">
           {count}
         </span>
       </TabsTrigger>
@@ -162,7 +160,7 @@ function LibraryTabRow({
             type="button"
             {...attributes}
             {...listeners}
-            className="absolute left-1 top-1/2 -translate-y-1/2 p-1 cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-opacity z-10 bg-transparent border-none"
+            className="absolute left-1 top-1/2 -translate-y-1/2 p-1 rounded-sm cursor-grab active:cursor-grabbing text-joy-faint hover:text-joy-muted opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity z-10 bg-transparent border-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
             data-testid={`library-drag-handle-group-${groupId}`}
             onClick={(e) => e.stopPropagation()}
             aria-label="拖拽排序"
@@ -170,11 +168,11 @@ function LibraryTabRow({
             <GripVertical className="w-3.5 h-3.5" />
           </button>
 
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-10">
             <div className="relative">
               <button
                 type="button"
-                className="p-1 rounded-md hover:bg-gray-200 text-gray-500 bg-transparent border-none cursor-pointer"
+                className="inline-flex items-center justify-center size-(--joy-control-sm) rounded-sm text-joy-muted hover:bg-joy-hover hover:text-joy-fg bg-transparent border-none cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
                 title="菜单"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -185,10 +183,10 @@ function LibraryTabRow({
               </button>
 
               {isMenuOpen && (
-                  <div className="absolute right-0 top-full z-30 mt-1 w-32 rounded-md border border-gray-100 bg-white py-1 shadow-lg text-left">
+                  <div className="absolute right-0 top-full z-30 mt-1 w-32 rounded-lg bg-joy-surface p-1 shadow-md text-left">
                     <button
                       type="button"
-                      className="w-full px-3 py-1.5 text-xs flex items-center justify-center gap-2 text-gray-700 hover:bg-gray-50"
+                      className="w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-center gap-2 text-joy-fg hover:bg-joy-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
                       onClick={(e) => {
                         e.stopPropagation();
                         onRenameStart(groupId);
@@ -199,8 +197,8 @@ function LibraryTabRow({
                     </button>
                     <button
                       type="button"
-                      className={`w-full px-3 py-1.5 text-xs flex items-center justify-center gap-2 ${
-                        isDeleteConfirm ? 'bg-red-600 text-white hover:bg-red-700' : 'text-red-600 hover:bg-red-50'
+                      className={`w-full h-(--joy-row) rounded-sm px-2 text-sm font-normal flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus ${
+                        isDeleteConfirm ? 'bg-joy-err-fill text-joy-on-err hover:opacity-90' : 'text-joy-err-text hover:bg-joy-err-soft'
                       }`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -208,7 +206,7 @@ function LibraryTabRow({
                       }}
                     >
                       {isDeleteConfirm ? (
-                        <span className="font-bold whitespace-nowrap">
+                        <span className="font-medium whitespace-nowrap">
                           确认
                         </span>
                       ) : (
@@ -655,7 +653,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
       }}
       autoScroll
     >
-      <div className="flex flex-col h-full bg-white border-r border-gray-200">
+      <div className="flex flex-col h-full bg-joy-bg border-r border-joy-border">
         <div className="flex-1 min-h-0 overflow-hidden relative">
           <div className="absolute right-4 bottom-4 flex flex-col gap-2 z-20">
             {!readOnly && (
@@ -663,18 +661,20 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                 onClick={handleImportClick} 
                 title="导入数据" 
                 size="md"
-                className="bg-white shadow-md border border-gray-200 hover:bg-gray-50 rounded-full h-10 w-10"
+                variant="secondary"
+                className="shadow-sm"
               >
-                <Upload className="w-5 h-5" />
+                <Upload className="w-4 h-4" />
               </IconButton>
             )}
             <IconButton 
               onClick={handleExport} 
               title="导出数据" 
               size="md"
-              className="bg-white shadow-md border border-gray-200 hover:bg-gray-50 rounded-full h-10 w-10"
+              variant="secondary"
+              className="shadow-sm"
             >
-              <Download className="w-5 h-5" />
+              <Download className="w-4 h-4" />
             </IconButton>
           </div>
           <div className="flex flex-1 overflow-hidden min-h-0 h-full">
@@ -684,10 +684,10 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                 onValueChange={setActiveGroupId}
                 className="flex flex-1 min-h-0 overflow-hidden h-full"
               >
-                <div className="flex flex-col w-[125px] border-r border-gray-200 h-full bg-gray-50 shrink-0">
+                <div className="flex flex-col w-[125px] border-r border-joy-border h-full bg-joy-bg-subtle shrink-0">
   
                     <SortableContext items={groupOrder} strategy={verticalListSortingStrategy}>
-                      <TabsList className="flex-1 w-full flex-col items-stretch justify-start gap-0.5 overflow-y-auto pl-2 py-2 pr-0 custom-scrollbar border-0 bg-transparent">
+                      <TabsList className="flex-1 w-full flex-col items-stretch justify-start gap-0.5 overflow-y-auto p-2 custom-scrollbar border-0 bg-transparent">
                         {groupOrder.map((groupId) => {
                           const group = state.library.groups[groupId];
                           if (!group) return null;
@@ -713,8 +713,8 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                         })}
                         {!readOnly && (
                           isCreatingGroup ? (
-                            <div className="flex items-center w-full h-8 px-2 gap-2 bg-white border border-blue-300 border-r-transparent rounded-l-md shadow-sm shrink-0 my-0.5 -mr-[1px] relative z-20">
-                              <FolderPlus className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                            <div className="relative flex items-center w-full h-(--joy-row) px-2 gap-2 bg-joy-surface border border-joy-border-strong rounded-md shrink-0 focus-within:border-joy-accent focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-1 focus-within:outline-joy-focus">
+                              <FolderPlus className="w-3.5 h-3.5 text-joy-muted shrink-0" />
                               <input
                                 ref={newGroupInputRef}
                                 value={newGroupName}
@@ -722,14 +722,14 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                                 onKeyDown={handleNewGroupKeyDown}
                                 onBlur={submitNewGroup}
                                 placeholder="分组名称..."
-                                className="flex-1 min-w-0 h-6 text-sm bg-transparent border-none outline-none placeholder:text-gray-400"
+                                className="flex-1 min-w-0 h-full text-(length:--joy-input-font) text-joy-fg bg-transparent border-none outline-none placeholder:text-joy-faint"
                                 autoFocus
                               />
                             </div>
                           ) : (
                             <button
                               type="button"
-                              className="w-full flex items-center justify-center py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-200/50 rounded-l-md rounded-r-none transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 my-0.5 border border-transparent"
+                              className="w-full flex items-center justify-center h-(--joy-row) text-joy-muted hover:text-joy-fg hover:bg-joy-hover rounded-md transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
                               onClick={handleCreateGroup}
                               title="新建分组"
                             >
@@ -741,7 +741,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                     </SortableContext>
                 </div>
 
-                <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden bg-white">
+                <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden bg-joy-bg">
                   {groupOrder.map((groupId) => {
                     const group = state.library.groups[groupId];
                     if (!group) return null;
@@ -754,22 +754,22 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                         value={groupId}
                         className="flex flex-col h-full flex-1 m-0 p-0 min-h-0"
                       >
-                        <div className="flex items-center gap-2 px-3 h-12 shrink-0 border-b border-gray-200 bg-white">
+                        <div className="flex items-center gap-2 px-3 h-(--joy-header) shrink-0 border-b border-joy-border bg-joy-bg">
                           <div className="relative flex-1">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-                            <input
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-joy-muted" />
+                            <Input
                               type="text"
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
                               placeholder={`搜索 ${group.name}...`}
-                              className="w-full h-8 pl-8 pr-2 text-xs bg-gray-50 border-0 rounded-md focus:ring-1 focus:ring-blue-500/50 focus:bg-white transition-colors placeholder:text-gray-400"
+                              className="pl-8"
                             />
                           </div>
                           {!readOnly && (
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              className="h-8 w-8 text-gray-500 hover:text-gray-900 p-0"
+                              className="size-(--joy-control) p-0 text-joy-muted hover:text-joy-fg"
                               onClick={() => handleCreatePromptInGroup(groupId)}
                               title="新建片段"
                             >
@@ -793,18 +793,18 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                             </SortableContext>
 
                             {visiblePrompts.length === 0 && (
-                              <div className="flex flex-col items-center justify-center py-12 text-gray-400 gap-2">
+                              <div className="flex flex-col items-center justify-center py-12 text-joy-muted gap-2">
                                 {searchQuery ? (
                                   <>
                                     <Search className="w-8 h-8 opacity-20" />
-                                    <span className="text-xs">无匹配结果</span>
+                                    <span className="text-xs">无匹配结果，换个关键词再搜</span>
                                   </>
                                 ) : (
                                   <>
-                                    <div className="w-8 h-8 rounded-lg border border-dashed border-gray-200 flex items-center justify-center">
+                                    <div className="w-8 h-8 rounded-lg border border-dashed border-joy-border-strong flex items-center justify-center">
                                       <Plus className="w-4 h-4 opacity-30" />
                                     </div>
-                                    <span className="text-xs">暂无片段</span>
+                                    <span className="text-xs">暂无片段{!readOnly && '，点右上角 + 新建'}</span>
                                   </>
                                 )}
                               </div>
@@ -814,6 +814,14 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
                       </TabsContent>
                     );
                   })}
+
+                  {groupOrder.length === 0 && !isCreatingGroup && (
+                    <div data-testid="library-empty" className="flex flex-col items-center justify-center h-40 text-joy-muted gap-2">
+                      <FolderPlus className="w-8 h-8 opacity-20" />
+                      <span className="text-sm">暂无分组</span>
+                      {!readOnly && <Button size="sm" variant="ghost" onClick={handleCreateGroup}>新建</Button>}
+                    </div>
+                  )}
                 </div>
               </Tabs>
             </div>
@@ -821,12 +829,12 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
 
         <DragOverlay dropAnimation={dropAnimation}>
           {activeGroup ? (
-            <div className="relative flex w-[125px] items-center gap-2 rounded-md bg-white py-2 pl-7 pr-2 text-sm font-medium shadow-xl ring-2 ring-blue-500/20 rotate-1">
-              <div className="absolute left-1 top-1/2 -translate-y-1/2 p-1 text-gray-400">
+            <div className="relative flex w-[125px] h-(--joy-row) items-center gap-2 rounded-md bg-joy-surface pl-7 pr-2 text-sm font-medium shadow-md rotate-1">
+              <div className="absolute left-1 top-1/2 -translate-y-1/2 p-1 text-joy-faint">
                 <GripVertical className="w-3.5 h-3.5" />
               </div>
               <span className="flex-1 truncate text-left">{activeGroup.name}</span>
-              <span className="shrink-0 text-[10px] text-gray-400 font-mono">
+              <span className="shrink-0 text-xs font-normal text-joy-muted tabular-nums">
                 {activeGroup.promptIds.length}
               </span>
             </div>
@@ -835,9 +843,9 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
               prompt={activePrompt}
               groupId={activePromptGroupId}
               readOnly={readOnly}
-              className="bg-white shadow-lg ring-2 ring-blue-500/20 rotate-2 cursor-grabbing opacity-90"
+              className="bg-joy-surface shadow-md rotate-2 cursor-grabbing opacity-90"
               dragHandle={
-                <div className="p-1 rounded text-gray-400">
+                <div className="p-1 rounded-sm text-joy-faint">
                   <GripVertical className="w-3.5 h-3.5" />
                 </div>
               }
@@ -860,32 +868,32 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
           width="sm"
           footer={
             <>
-              <Button variant="ghost" onClick={() => setImportModalOpen(false)}>
+              <Button variant="secondary" onClick={() => setImportModalOpen(false)}>
                 取消
               </Button>
-              <Button onClick={confirmImport}>
+              <Button variant="danger" onClick={confirmImport}>
                 覆盖导入
               </Button>
             </>
           }
         >
           <div className="py-4 text-center">
-            <p className="text-gray-600 mb-2">
+            <p className="text-joy-fg-secondary mb-2">
               当前数据将被以下内容覆盖：
             </p>
             {importPreview && (
-              <div className="flex justify-center gap-6 font-medium text-gray-900">
+              <div className="flex justify-center gap-6 font-medium text-joy-fg">
                 <div className="flex flex-col items-center">
-                  <span className="text-2xl">{importPreview.groupCount}</span>
-                  <span className="text-xs text-gray-500 uppercase tracking-wide">分组</span>
+                  <span className="text-(length:--joy-title) font-semibold tabular-nums">{importPreview.groupCount}</span>
+                  <span className="text-xs text-joy-muted">分组</span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-2xl">{importPreview.promptCount}</span>
-                  <span className="text-xs text-gray-500 uppercase tracking-wide">条提示词</span>
+                  <span className="text-(length:--joy-title) font-semibold tabular-nums">{importPreview.promptCount}</span>
+                  <span className="text-xs text-joy-muted">条提示词</span>
                 </div>
               </div>
             )}
-            <p className="mt-4 text-xs text-red-500 bg-red-50 p-2 rounded">
+            <p className="mt-4 rounded-md border border-joy-err bg-joy-err-soft px-3 py-2 text-sm text-joy-err-text">
               警告：操作不可撤销
             </p>
           </div>

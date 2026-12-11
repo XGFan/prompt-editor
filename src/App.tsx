@@ -65,10 +65,10 @@ function AppContent() {
   }, [resetColumnWidths, save]);
 
   return (
-    <div ref={containerRef} className="relative flex h-screen w-full overflow-hidden bg-gray-50 text-gray-900 font-sans" data-testid="panel-container">
+    <div ref={containerRef} className="relative flex h-screen w-full overflow-hidden bg-joy-bg-subtle font-sans text-sm text-joy-fg antialiased" data-testid="panel-container">
       <aside 
         data-testid="panel-fragments"
-        className="flex-none h-full bg-white border-r border-gray-200" 
+        className="flex-none h-full bg-joy-bg border-r border-joy-border" 
         style={{ width: fragmentsWidth }}
       >
         <FragmentsPanel />
@@ -83,7 +83,7 @@ function AppContent() {
 
       <main 
         data-testid="panel-text"
-        className="flex-1 min-w-[360px] bg-white border-r border-gray-200 overflow-hidden"
+        className="flex-1 min-w-[360px] bg-joy-bg border-r border-joy-border overflow-hidden"
       >
         <PromptTextPanel />
       </main>

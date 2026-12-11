@@ -48,7 +48,7 @@ export function SortableFragmentItem({ prompt, groupId, readOnly = false }: Sort
           <div 
             {...attributes} 
             {...listeners} 
-            className="p-1 rounded cursor-grab active:cursor-grabbing hover:bg-gray-100"
+            className="p-1 rounded-sm cursor-grab active:cursor-grabbing hover:bg-joy-selected"
             data-testid={`fragments-drag-handle-${prompt.id}`}
           >
             <GripVertical className="w-3.5 h-3.5" />

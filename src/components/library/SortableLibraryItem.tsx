@@ -32,7 +32,7 @@ export function SortableLibraryItem({ prompt, groupId, searchQuery, readOnly = f
     <div 
       {...attributes} 
       {...listeners} 
-      className="p-1 rounded cursor-grab active:cursor-grabbing hover:bg-gray-200"
+      className="p-1 rounded-sm cursor-grab active:cursor-grabbing hover:bg-joy-selected"
       data-testid={`drag-handle-${prompt.id}`}
     >
       <GripVertical className="w-3.5 h-3.5" />

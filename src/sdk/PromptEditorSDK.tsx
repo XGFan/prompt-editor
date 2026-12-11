@@ -338,11 +338,11 @@ function PromptEditorSDKInner(
       ref={containerRef}
       data-testid="sdk-editor-root"
       aria-readonly={sdkReadOnly}
-      className="relative flex h-full w-full overflow-hidden bg-gray-50 text-gray-900 font-sans"
+      className="relative flex h-full w-full overflow-hidden bg-joy-bg-subtle font-sans text-sm text-joy-fg antialiased"
     >
       <aside
         data-testid="panel-fragments"
-        className="flex-none h-full bg-white border-r border-gray-200"
+        className="flex-none h-full bg-joy-bg border-r border-joy-border"
         style={{ width: fragmentsWidth }}
       >
         <FragmentsPanel readOnly={sdkReadOnly} />
@@ -352,7 +352,7 @@ function PromptEditorSDKInner(
 
       <main
         data-testid="panel-text"
-        className="flex-1 min-w-[360px] bg-white border-r border-gray-200 overflow-hidden"
+        className="flex-1 min-w-[360px] bg-joy-bg border-r border-joy-border overflow-hidden"
       >
         <PromptTextPanel lockedFormat={format} />
       </main>

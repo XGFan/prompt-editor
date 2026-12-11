@@ -3,6 +3,7 @@ import { useAppStoreSelector } from '../../store/hooks';
 import type { PromptGroup, PromptItem } from '../../domain/types';
 import { SortableFragmentItem } from './SortableFragmentItem';
 import { IconButton } from '../ui/Button';
+import { Input } from '../ui/Input';
 import { ChevronRight, Plus, MoreHorizontal, Trash2, Edit2, GripVertical } from 'lucide-react';
 import { cn } from '../ui/Button';
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -146,20 +147,20 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
       ref={combinedRef}
       style={sortableStyle}
       className={cn(
-        "flex flex-col border-b border-gray-100 last:border-0 transition-colors bg-white",
-        isOver && !isDragging ? "bg-blue-50/50" : "",
+        "flex flex-col border-b border-joy-border last:border-0 transition-colors bg-joy-bg",
+        isOver && !isDragging ? "bg-joy-accent-soft" : "",
         className
       )}
       data-testid={`fragments-group-${group.name}`}
     >
       <div 
-        className="group flex items-center h-9 px-2 hover:bg-gray-50 select-none"
+        className="group flex items-center h-(--joy-row) px-2 hover:bg-joy-hover select-none"
       >
         {dragHandle ? dragHandle : (
           <div 
             {...attributes} 
             {...listeners} 
-            className="p-1 rounded cursor-grab active:cursor-grabbing hover:bg-gray-100 mr-1 text-gray-400"
+            className="p-1 rounded-sm cursor-grab active:cursor-grabbing hover:bg-joy-selected mr-1 text-joy-faint"
             data-testid={`fragments-group-drag-handle-${group.id}`}
           >
             <GripVertical className="w-3.5 h-3.5" />
@@ -169,7 +170,7 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
         <div 
           role="button"
           tabIndex={0}
-          className="flex-1 flex items-center gap-1 min-w-0 h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded px-1"
+          className="flex-1 flex items-center gap-1 min-w-0 h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus rounded-sm px-1"
           onClick={() => !isRenaming && toggleGroupCollapsed({ area: 'fragments', groupId: group.id })}
           onKeyDown={(e) => {
             if ((e.key === 'Enter' || e.key === ' ') && !isRenaming) {
@@ -179,10 +180,10 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
           }}
           aria-expanded={!group.collapsed}
         >
-          <div className="w-5 flex items-center justify-center text-gray-400">
+          <div className="w-5 flex items-center justify-center text-joy-muted">
             <ChevronRight 
               className={cn(
-                "w-4 h-4 transition-transform duration-200", 
+                "w-4 h-4 transition-transform duration-(--joy-duration)", 
                 !group.collapsed && "rotate-90"
               )} 
             />
@@ -196,22 +197,22 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
                 onKeyDown={(e) => e.stopPropagation()}
                 role="none"
               >
-                <input
+                <Input
                   ref={inputRef}
                   value={renameValue}
                   onChange={(e) => setRenameValue(e.target.value)}
                   onKeyDown={handleRenameKeyDown}
                   onBlur={handleRenameSave}
-                  className="flex-1 h-6 text-sm px-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 h-(--joy-control-sm) px-1"
                   aria-label="重命名分组"
                 />
               </div>
             ) : (
               <>
-                <span className="text-sm font-medium text-gray-700 truncate">
+                <span className="text-sm font-medium text-joy-fg-secondary truncate">
                   {group.name}
                 </span>
-                <span className="text-xs text-gray-400 font-mono">
+                <span className="text-xs text-joy-muted tabular-nums">
                   {prompts.length}
                 </span>
               </>
@@ -245,10 +246,10 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
                   </IconButton>
 
                   {menuOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-32 bg-white rounded-md shadow-lg border border-gray-100 py-1 z-10 animate-in fade-in zoom-in-95 duration-100">
+                    <div className="absolute right-0 top-full mt-1 w-32 bg-joy-surface rounded-lg shadow-md p-1 z-10">
                       <button
                         type="button"
-                        className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                        className="w-full h-(--joy-row) rounded-sm text-left px-2 text-sm text-joy-fg hover:bg-joy-hover flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
                         onClick={(e) => {
                           e.stopPropagation();
                           setIsRenaming(true);
@@ -262,15 +263,15 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
                       <button
                         type="button"
                         className={cn(
-                          "w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 transition-colors",
+                          "w-full h-(--joy-row) rounded-sm text-left px-2 text-sm flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus",
                           deleteConfirm 
-                            ? "bg-red-600 text-white hover:bg-red-700" 
-                            : "text-red-600 hover:bg-red-50"
+                            ? "bg-joy-err-fill text-joy-on-err hover:opacity-90" 
+                            : "text-joy-err-text hover:bg-joy-err-soft"
                         )}
                         onClick={handleDeleteGroup}
                       >
                         {deleteConfirm ? (
-                          <span className="font-bold whitespace-nowrap">
+                          <span className="font-medium whitespace-nowrap">
                             确认
                           </span>
                         ) : (
@@ -302,8 +303,8 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
             ))}
           </SortableContext>
           {prompts.length === 0 && (
-             <div className="px-8 py-2 text-xs text-gray-400 italic">
-               暂无提示词
+             <div className="py-2 text-center text-xs text-joy-muted italic">
+               暂无提示词{!readOnly && '，点分组右侧 + 添加'}
              </div>
           )}
         </div>

@@ -93,8 +93,8 @@ export function SavedPromptsPanel() {
   const isEmpty = savedPrompts.order.length === 0;
 
   return (
-    <div className="flex flex-col h-full bg-gray-50" data-testid="saved-prompts-panel">
-      <div className="p-3 bg-white border-b border-gray-200 flex flex-col gap-2 shadow-sm shrink-0 z-10">
+    <div className="flex flex-col h-full bg-joy-bg-subtle" data-testid="saved-prompts-panel">
+      <div className="p-3 bg-joy-bg border-b border-joy-border flex flex-col gap-2 shrink-0 z-10">
         <div className="flex flex-col gap-2">
           <Input
             ref={nameInputRef}
@@ -102,26 +102,23 @@ export function SavedPromptsPanel() {
             onChange={(e) => setName(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="成品名称..."
-            className="h-8 text-sm"
           />
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Tag className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <Tag className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-joy-muted" />
               <Input
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="标签 (逗号分隔)"
-                className="h-8 pl-7 text-xs"
+                className="pl-7"
               />
             </div>
             <Button 
-              size="sm" 
               onClick={handleSave} 
               data-testid="saved-prompts-save"
-              className="whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white"
             >
-              <Plus className="w-3.5 h-3.5 mr-1" />
+              <Plus className="w-3.5 h-3.5" />
               保存成品
             </Button>
           </div>
@@ -131,19 +128,19 @@ export function SavedPromptsPanel() {
       {!isEmpty && (
         <div className="px-3 pt-3 flex flex-col gap-2 shrink-0">
           <div className="relative">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-joy-muted" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜索名称或标签..."
-              className="h-8 pl-7 text-xs"
+              className="pl-7"
               data-testid="saved-prompts-search"
             />
             {searchQuery && (
               <button 
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm text-joy-faint hover:text-joy-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -164,10 +161,10 @@ export function SavedPromptsPanel() {
                     onClick={() => toggleTag(tag)}
                     data-testid={`saved-prompts-tag-${toTestIdSlug(tag)}`}
                     className={cn(
-                      "text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer",
+                      "text-xs px-1.5 py-0.5 rounded-sm border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus",
                       isSelected 
-                        ? "bg-blue-100 border-blue-200 text-blue-700 font-medium" 
-                        : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                        ? "bg-joy-accent-soft border-transparent text-joy-accent-text font-medium" 
+                        : "bg-joy-surface border-joy-border-strong text-joy-muted hover:bg-joy-hover"
                     )}
                   >
                     {tag}
@@ -183,19 +180,19 @@ export function SavedPromptsPanel() {
         {isEmpty ? (
           <div 
             data-testid="saved-prompts-empty"
-            className="flex flex-col items-center justify-center h-full text-gray-400 gap-3 text-center"
+            className="flex flex-col items-center justify-center h-full text-joy-muted gap-3 text-center"
           >
-            <div className="bg-gray-100 p-4 rounded-full">
+            <div className="bg-joy-hover p-4 rounded-full">
               <Archive className="w-8 h-8 opacity-20" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-gray-600">暂无成品</p>
-              <p className="text-xs text-gray-400 max-w-[200px] leading-relaxed">
+              <p className="text-sm font-medium text-joy-fg-secondary">暂无成品</p>
+              <p className="text-xs text-joy-muted max-w-[200px]">
                 将当前的片段组合保存为成品，方便日后直接复用
               </p>
             </div>
             <Button 
-              variant="outline" 
+              variant="secondary" 
               size="sm" 
               onClick={() => nameInputRef.current?.focus()}
               className="mt-2"
@@ -213,8 +210,8 @@ export function SavedPromptsPanel() {
                 />
               ))
             ) : (
-              <div className="text-center text-gray-400 text-xs py-8">
-                未找到匹配的成品
+              <div className="text-center text-joy-muted text-xs py-8">
+                未找到匹配的成品，换个关键词或标签再试
               </div>
             )}
           </div>

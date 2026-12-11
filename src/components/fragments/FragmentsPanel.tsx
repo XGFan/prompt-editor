@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useAppStoreSelector } from '../../store/hooks';
 import { FragmentsGroup } from './FragmentsGroup';
 import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
 import { Plus, FolderPlus, GripVertical } from 'lucide-react';
 import { 
   DndContext, 
@@ -239,16 +240,16 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
       }}
       autoScroll
     >
-      <div className="flex flex-col h-full bg-white border-r border-gray-200">
-    <div className="h-12 px-3 flex items-center justify-between border-b border-gray-200 bg-white shrink-0">
-      <span className="text-sm font-semibold text-gray-700">片段区</span>
+      <div className="flex flex-col h-full bg-joy-bg border-r border-joy-border">
+    <div className="h-(--joy-header) px-3 flex items-center justify-between border-b border-joy-border bg-joy-bg shrink-0">
+      <span className="text-sm font-semibold text-joy-fg">片段区</span>
       {!readOnly && (
         <Button 
           variant="ghost" 
           size="sm" 
           onClick={handleCreateGroup} 
           title="新建分组"
-          className="h-8 w-8 text-gray-500 hover:text-gray-900 p-0"
+          className="size-(--joy-control) p-0 text-joy-muted hover:text-joy-fg"
         >
           <Plus className="w-4 h-4" />
         </Button>
@@ -257,15 +258,14 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
 
         <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
           {isCreatingGroup && (
-            <div className="p-2 border-b border-blue-100 bg-blue-50/30">
-              <input
+            <div className="p-2 border-b border-joy-border">
+              <Input
                 ref={newGroupInputRef}
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
                 onKeyDown={handleNewGroupKeyDown}
                 onBlur={submitNewGroup}
                 placeholder="分组名称..."
-                className="w-full h-8 px-2 text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
               />
             </div>
           )}
@@ -291,7 +291,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
           </SortableContext>
 
           {state.fragments.groupOrder.length === 0 && !isCreatingGroup && (
-            <div data-testid="fragments-empty" className="flex flex-col items-center justify-center h-40 text-gray-400 gap-2">
+            <div data-testid="fragments-empty" className="flex flex-col items-center justify-center h-40 text-joy-muted gap-2">
               <FolderPlus className="w-8 h-8 opacity-20" />
               <span className="text-sm">暂无分组</span>
               {!readOnly && <Button size="sm" variant="ghost" onClick={handleCreateGroup}>新建</Button>}
@@ -305,7 +305,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
                 group={activeGroup}
                 prompts={activeGroup.promptIds.map(id => state.fragments.prompts[id]).filter(Boolean) as PromptItem[]}
                 readOnly={readOnly}
-                className="opacity-90 shadow-xl ring-2 ring-blue-500/20 rotate-1 bg-white"
+                className="opacity-90 shadow-md rotate-1 bg-joy-surface"
                 style={{ cursor: 'grabbing', pointerEvents: 'none' }}
                 isOverlay
               />
@@ -314,10 +314,10 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
               prompt={activePrompt}
               groupId={activePromptGroupId}
               readOnly={readOnly}
-              className="bg-white shadow-lg ring-2 ring-blue-500/20 rotate-2 cursor-grabbing opacity-90"
+              className="bg-joy-surface shadow-md rotate-2 cursor-grabbing opacity-90"
               style={{ cursor: 'grabbing', pointerEvents: 'none' }}
               dragHandle={
-                <div className="p-1 rounded text-gray-600">
+                <div className="p-1 rounded-sm text-joy-muted">
                   <GripVertical className="w-3.5 h-3.5" />
                 </div>
               }

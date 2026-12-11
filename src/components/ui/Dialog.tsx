@@ -54,7 +54,7 @@ export function Dialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div 
-        className="fixed inset-0 bg-black/50 transition-opacity" 
+        className="fixed inset-0 bg-joy-overlay transition-opacity" 
         onClick={onClose}
         aria-hidden="true"
       />
@@ -66,26 +66,26 @@ export function Dialog({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-50 w-full rounded-lg bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200 focus:outline-none",
+          "relative z-50 w-full rounded-xl bg-joy-surface p-5 text-joy-fg shadow-lg focus:outline-none",
           {
-            'max-w-sm': width === 'sm',
+            'max-w-[400px]': width === 'sm',
             'max-w-md': width === 'md',
             'max-w-lg': width === 'lg',
           }
         )}
       >
         <div className="mb-4">
-          <h3 id={titleId} className="text-lg font-semibold leading-none tracking-tight">
+          <h3 id={titleId} className="text-(length:--joy-title) leading-(--joy-title-leading) font-semibold">
             {title}
           </h3>
           {description && (
-            <p id={descriptionId} className="mt-2 text-sm text-gray-500">
+            <p id={descriptionId} className="mt-1 text-md text-joy-fg-secondary">
               {description}
             </p>
           )}
         </div>
         
-        {children && <div className="mb-6">{children}</div>}
+        {children && <div className="mb-5 text-md">{children}</div>}
 
         {footer ? (
           <div className="flex justify-end gap-2">

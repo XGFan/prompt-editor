@@ -100,7 +100,7 @@ describe('LibraryPanel', () => {
     fireEvent.change(searchInput, { target: { value: 'Apple' } });
 
     const highlighted = screen.getByText('Apple');
-    expect(highlighted).toHaveClass('bg-yellow-200');
+    expect(highlighted).toHaveClass('bg-joy-accent-soft');
     expect(screen.getByText('Pie')).toBeInTheDocument();
     
     expect(screen.queryByText('Banana Bread')).not.toBeInTheDocument();

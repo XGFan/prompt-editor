@@ -72,23 +72,23 @@ export function HostSdkIntegrationDemo() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 px-6 py-8" data-testid="host-sdk-demo">
-      <div className="mx-auto max-w-6xl space-y-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="min-h-screen bg-joy-bg px-6 py-8 font-sans text-sm text-joy-fg antialiased" data-testid="host-sdk-demo">
+      <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">宿主集成适配示例</h1>
-            <p className="text-sm text-gray-600">宿主负责弹窗与操作按钮，SDK 仅负责编辑与回传。</p>
+            <h1 className="text-(length:--joy-title-lg) leading-(--joy-title-lg-leading) font-semibold tracking-[-0.01em]">宿主集成适配示例</h1>
+            <p className="mt-1 text-sm text-joy-muted">宿主负责弹窗与操作按钮，SDK 仅负责编辑与回传。</p>
           </div>
           <Button data-testid="host-open-editor" onClick={openEditor}>
             打开编辑器
           </Button>
         </div>
 
-        <section className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-          <h2 className="mb-2 text-sm font-medium text-gray-700">最新结果展示（宿主保存后提交）</h2>
+        <section className="border-t border-joy-border pt-4">
+          <h2 className="mb-2 text-sm font-semibold">最新结果展示（宿主保存后提交）</h2>
           <pre
             data-testid="host-latest-prompt"
-            className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-gray-200 bg-white p-3 text-xs leading-6 text-gray-800"
+            className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-joy-border bg-joy-code-bg p-3 font-mono text-(length:--joy-code) leading-(--joy-code-leading) text-joy-fg"
           >
             {latestPromptText}
           </pre>
@@ -112,7 +112,7 @@ export function HostSdkIntegrationDemo() {
           </>
         }
       >
-        <div className="h-[70vh] min-h-[480px] overflow-hidden rounded-lg border border-gray-200">
+        <div className="h-[70vh] min-h-[480px] overflow-hidden rounded-lg border border-joy-border">
             <PromptEditorSDK
               ref={sdkRef}
               value={value}
@@ -148,7 +148,7 @@ export function HostSdkIntegrationDemo() {
           />
         </div>
         {errorMessage ? (
-          <p data-testid="host-error" className="mt-3 text-sm text-red-600">
+          <p data-testid="host-error" className="mt-3 text-sm text-joy-err-text">
             {errorMessage}
           </p>
         ) : null}

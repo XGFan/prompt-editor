@@ -43,28 +43,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none font-sans text-sm text-joy-fg antialiased">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             className={cn(
-              "pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-md shadow-lg border animate-in slide-in-from-top-2 fade-in duration-300 min-w-[200px] max-w-sm",
-              {
-                'bg-white border-green-200 text-green-800': toast.type === 'success',
-                'bg-white border-red-200 text-red-800': toast.type === 'error',
-                'bg-white border-blue-200 text-blue-800': toast.type === 'info',
-              }
+              "pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-lg bg-joy-surface text-joy-fg shadow-md min-w-[200px] max-w-sm"
             )}
             role="alert"
           >
-            {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-600" />}
-            {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-red-600" />}
+            {toast.type === 'success' && <CheckCircle className="w-4 h-4 shrink-0 text-joy-ok" />}
+            {toast.type === 'error' && <AlertCircle className="w-4 h-4 shrink-0 text-joy-err" />}
             <span className="text-sm font-medium">{toast.message}</span>
             <button 
               onClick={() => removeToast(toast.id)}
-              className="ml-auto p-0.5 hover:bg-black/5 rounded"
+              className="ml-auto p-0.5 rounded-sm text-joy-muted hover:bg-joy-hover hover:text-joy-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus"
             >
-              <X className="w-3 h-3 opacity-50" />
+              <X className="w-3 h-3" />
             </button>
           </div>
         ))}

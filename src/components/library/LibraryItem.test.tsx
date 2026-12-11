@@ -27,7 +27,7 @@ describe('LibraryItem Highlighting', () => {
     );
 
     expect(screen.getByText('(')).toBeInTheDocument();
-    expect(screen.getByText('(')).toHaveClass('bg-yellow-200');
+    expect(screen.getByText('(')).toHaveClass('bg-joy-accent-soft');
 
     rerender(
       <ToastProvider>
@@ -35,7 +35,7 @@ describe('LibraryItem Highlighting', () => {
       </ToastProvider>
     );
     expect(screen.getByText('[')).toBeInTheDocument();
-    expect(screen.getByText('[')).toHaveClass('bg-yellow-200');
+    expect(screen.getByText('[')).toHaveClass('bg-joy-accent-soft');
 
     rerender(
       <ToastProvider>
@@ -43,7 +43,7 @@ describe('LibraryItem Highlighting', () => {
       </ToastProvider>
     );
     expect(screen.getByText('*')).toBeInTheDocument();
-    expect(screen.getByText('*')).toHaveClass('bg-yellow-200');
+    expect(screen.getByText('*')).toHaveClass('bg-joy-accent-soft');
 
     rerender(
       <ToastProvider>
@@ -51,7 +51,7 @@ describe('LibraryItem Highlighting', () => {
       </ToastProvider>
     );
     expect(screen.getByText('\\')).toBeInTheDocument();
-    expect(screen.getByText('\\')).toHaveClass('bg-yellow-200');
+    expect(screen.getByText('\\')).toHaveClass('bg-joy-accent-soft');
   });
 
   it('should preserve newlines during edit', () => {

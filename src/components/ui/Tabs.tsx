@@ -55,7 +55,7 @@ const TabsList = React.forwardRef<
       role="tablist"
       aria-orientation={orientation}
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-md bg-gray-100 p-1 text-gray-500",
+        "inline-flex h-(--joy-control-sm) items-center justify-center rounded-md bg-joy-hover p-0.5 text-joy-muted",
         orientation === "vertical" && "flex flex-col h-auto items-stretch",
         className
       )}
@@ -81,9 +81,14 @@ const TabsTrigger = React.forwardRef<
       id={`tab-${value}`}
       tabIndex={0}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-        isSelected && "bg-white text-gray-950 shadow-sm",
-        orientation === "vertical" && "justify-start w-full text-left",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus disabled:pointer-events-none disabled:opacity-45",
+        orientation === "vertical"
+          ? "justify-start w-full text-left rounded-md font-normal text-joy-fg-secondary hover:bg-joy-hover hover:text-joy-fg"
+          : "h-full border border-transparent hover:text-joy-fg",
+        isSelected &&
+          (orientation === "vertical"
+            ? "bg-joy-selected font-medium text-joy-fg hover:bg-joy-selected"
+            : "border-joy-border-strong bg-joy-surface text-joy-fg"),
         className
       )}
       onClick={() => onValueChange(value)}
@@ -110,7 +115,7 @@ const TabsContent = React.forwardRef<
       aria-labelledby={`tab-${value}`}
       hidden={!isSelected}
       className={cn(
-        "mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2",
+        "mt-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus",
         orientation === "vertical" ? "mt-0 flex-1" : "",
         !isSelected && "hidden",
         className

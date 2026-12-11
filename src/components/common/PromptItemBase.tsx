@@ -189,7 +189,7 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
         <div
           ref={setRefs}
           style={style}
-          className={cn('relative group p-2 rounded-md border border-blue-200 bg-white shadow-sm my-1', className)}
+          className={cn('relative group p-2 rounded-md border border-joy-border-strong bg-joy-surface my-1 focus-within:border-joy-accent focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-1 focus-within:outline-joy-focus', className)}
           {...props}
           {...(editTestId ? { 'data-testid': editTestId } : {})}
         >
@@ -199,7 +199,7 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
             onChange={handleEditChange}
             onKeyDown={handleKeyDown}
             rows={1}
-            className="w-full text-sm resize-none outline-none bg-transparent overflow-y-auto leading-5"
+            className="w-full text-(length:--joy-input-font) leading-(--joy-text-sm-leading) text-joy-fg placeholder:text-joy-faint resize-none outline-none bg-transparent overflow-y-auto"
             placeholder="输入内容..."
             style={{ maxHeight: '120px' }}
           />
@@ -208,7 +208,7 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
               <X className="w-4 h-4" />
             </IconButton>
             <IconButton size="sm" variant="secondary" onClick={handleSave} title="保存">
-              <Check className="w-4 h-4 text-green-600" />
+              <Check className="w-4 h-4 text-joy-ok" />
             </IconButton>
           </div>
         </div>
@@ -220,16 +220,14 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
         ref={setRefs}
         style={style}
         className={cn(
-          'group relative flex gap-2 rounded-md border border-transparent px-2 py-2 text-sm transition-all hover:bg-gray-50 hover:shadow-sm',
-          // isExpanded ? 'bg-gray-50 border-gray-100' : '', // Removed selection highlight
-          className,
+          'group relative flex gap-2 min-h-(--joy-row) rounded-md border border-transparent px-2 py-2 text-sm transition-colors hover:bg-joy-hover',          className,
         )}
         {...props}
         {...(viewTestId ? { 'data-testid': viewTestId } : {})}
         onMouseLeave={() => deleteConfirm && setDeleteConfirm(false)}
       >
         {dragHandle && (
-          <div className="flex-none mt-0.5 text-gray-400 cursor-grab active:cursor-grabbing hover:text-gray-600">
+          <div className="flex-none mt-0.5 text-joy-faint cursor-grab active:cursor-grabbing hover:text-joy-muted">
             {dragHandle}
           </div>
         )}
@@ -238,7 +236,7 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
             role="button"
             tabIndex={0}
             className={cn(
-              'cursor-pointer text-gray-700 leading-relaxed whitespace-normal break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded',
+              'cursor-pointer text-joy-fg-secondary whitespace-normal break-words focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-joy-focus rounded-sm',
               !isExpanded && 'line-clamp-3 max-h-[4.5em] overflow-hidden',
             )}
             onClick={onToggleExpand}
@@ -256,8 +254,8 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
           {!readOnly && (
             <div
               className={cn(
-                'absolute right-0 bottom-0 flex items-center justify-end gap-1 rounded-md border border-gray-200 bg-white/95 px-1 py-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity',
-                'group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto',
+                'absolute right-0 bottom-0 flex items-center justify-end gap-1 rounded-md border border-joy-border bg-joy-surface p-0.5 shadow-sm opacity-0 transition-opacity',
+                'group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto',
               )}
             >
               {!deleteConfirm && (
@@ -276,7 +274,6 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
                   variant="danger"
                   onClick={handleDeleteClick}
                   title="确认删除"
-                  className="h-6 px-2 text-[11px]"
                 >
                   确认删除
                 </Button>
@@ -285,7 +282,7 @@ export const PromptItemBase = forwardRef<HTMLDivElement, PromptItemBaseProps>(
                   size="sm"
                   onClick={handleDeleteClick}
                   title="删除"
-                  className="text-gray-400 hover:text-red-600 hover:bg-red-50"
+                  className="text-joy-faint hover:text-joy-err-text hover:bg-joy-err-soft"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </IconButton>

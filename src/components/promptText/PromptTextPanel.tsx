@@ -57,33 +57,33 @@ export function PromptTextPanel({ lockedFormat }: PromptTextPanelProps) {
   }, [promptText, isEmpty, showToast]);
 
   return (
-    <div className="flex flex-col h-full bg-white relative">
-      <div className="h-12 px-3 flex items-center justify-between border-b border-gray-200 bg-white shrink-0">
-        <span className="text-sm font-semibold text-gray-700">
+    <div className="flex flex-col h-full bg-joy-bg relative">
+      <div className="h-(--joy-header) px-3 flex items-center justify-between border-b border-joy-border bg-joy-bg shrink-0">
+        <span className="text-sm font-semibold text-joy-fg">
           提示词生成
         </span>
         
         <div className="flex items-center gap-2">
           {!lockedFormat && (
             <Tabs value={format} onValueChange={handleFormatChange}>
-              <TabsList className="h-8">
+              <TabsList>
                 <TabsTrigger 
                   value="markdown" 
-                  className="text-xs px-2 py-0.5 h-6"
+                  className="px-2 text-xs"
                   data-testid="prompt-text-format-markdown"
                 >
                   Markdown
                 </TabsTrigger>
                 <TabsTrigger 
                   value="yaml" 
-                  className="text-xs px-2 py-0.5 h-6"
+                  className="px-2 text-xs"
                   data-testid="prompt-text-format-yaml"
                 >
                   YAML
                 </TabsTrigger>
                 <TabsTrigger 
                   value="xml" 
-                  className="text-xs px-2 py-0.5 h-6"
+                  className="px-2 text-xs"
                   data-testid="prompt-text-format-xml"
                 >
                   XML
@@ -107,13 +107,13 @@ export function PromptTextPanel({ lockedFormat }: PromptTextPanelProps) {
 
       <div className="flex-1 overflow-auto p-4">
         {isEmpty ? (
-          <div data-testid="prompt-text-empty" className="h-full flex flex-col items-center justify-center text-gray-400 space-y-2">
+          <div data-testid="prompt-text-empty" className="h-full flex flex-col items-center justify-center text-joy-muted space-y-2">
             <p className="text-sm">片段区为空，请从右侧加入提示词</p>
           </div>
         ) : (
           <div
             data-testid="prompt-text"
-            className="font-mono text-sm text-gray-800 whitespace-pre-wrap break-all leading-relaxed select-text bg-gray-50/50 p-4 rounded-lg border border-gray-100"
+            className="font-mono text-(length:--joy-code) leading-(--joy-code-leading) text-joy-fg whitespace-pre-wrap break-all select-text bg-joy-code-bg p-4 rounded-lg border border-joy-border"
           >
             {promptText}
           </div>

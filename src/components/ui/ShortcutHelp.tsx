@@ -14,12 +14,12 @@ export function ShortcutHelp() {
   return (
     <div className="absolute left-3 bottom-3 z-20">
       {open && (
-        <div className="mb-2 w-64 rounded-lg border border-gray-200 bg-white/95 backdrop-blur p-3 shadow-lg">
-          <h3 className="text-sm font-semibold text-gray-800 mb-2">快捷键帮助</h3>
+        <div className="mb-2 w-64 rounded-lg bg-joy-surface p-3 shadow-md">
+          <h3 className="text-sm font-semibold text-joy-fg mb-2">快捷键帮助</h3>
           <ul className="space-y-1.5">
             {shortcuts.map((item) => (
-              <li key={item.key} className="flex items-start justify-between gap-3 text-xs text-gray-700">
-                <span className="font-mono text-gray-900">{item.key}</span>
+              <li key={item.key} className="flex items-start justify-between gap-3 text-xs text-joy-fg-secondary">
+                <span className="font-mono text-joy-fg">{item.key}</span>
                 <span className="text-right">{item.desc}</span>
               </li>
             ))}
