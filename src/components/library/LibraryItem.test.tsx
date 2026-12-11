@@ -2,14 +2,17 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { LibraryItem } from './LibraryItem';
 import { useAppStore, createInitialAppState, createInitialSessionUiState } from '../../store/store';
 import { ToastProvider } from '../ui/Toast';
-import type { PromptItem } from '../../domain/types';
+import type { GroupId, PromptId, PromptItem } from '../../domain/types';
+
+const gid = (value: string): GroupId => value as GroupId;
+const pid = (value: string): PromptId => value as PromptId;
 
 describe('LibraryItem Highlighting', () => {
   const mockPrompt: PromptItem = {
-    id: '1',
+    id: pid('1'),
     content: 'Test content with (special) [characters] * . \\',
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
 
   beforeEach(() => {
@@ -22,7 +25,7 @@ describe('LibraryItem Highlighting', () => {
   it('should not crash with special characters in searchQuery', () => {
     const { rerender } = render(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" searchQuery="(" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} searchQuery="(" />
       </ToastProvider>
     );
 
@@ -31,7 +34,7 @@ describe('LibraryItem Highlighting', () => {
 
     rerender(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" searchQuery="[" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} searchQuery="[" />
       </ToastProvider>
     );
     expect(screen.getByText('[')).toBeInTheDocument();
@@ -39,7 +42,7 @@ describe('LibraryItem Highlighting', () => {
 
     rerender(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" searchQuery="*" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} searchQuery="*" />
       </ToastProvider>
     );
     expect(screen.getByText('*')).toBeInTheDocument();
@@ -47,7 +50,7 @@ describe('LibraryItem Highlighting', () => {
 
     rerender(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" searchQuery="\" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} searchQuery="\" />
       </ToastProvider>
     );
     expect(screen.getByText('\\')).toBeInTheDocument();
@@ -57,7 +60,7 @@ describe('LibraryItem Highlighting', () => {
   it('should preserve newlines during edit', () => {
     render(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} />
       </ToastProvider>
     );
 
@@ -76,7 +79,7 @@ describe('LibraryItem Highlighting', () => {
 
     render(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} />
       </ToastProvider>
     );
 
@@ -103,7 +106,7 @@ describe('LibraryItem Highlighting', () => {
 
     render(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} />
       </ToastProvider>
     );
 
@@ -125,7 +128,7 @@ describe('LibraryItem Highlighting', () => {
     const deletePrompt = vi.fn();
     const emptyPrompt: PromptItem = {
       ...mockPrompt,
-      id: 'new-empty',
+      id: pid('new-empty'),
       content: '',
     };
 
@@ -135,7 +138,7 @@ describe('LibraryItem Highlighting', () => {
 
     render(
       <ToastProvider>
-        <LibraryItem prompt={emptyPrompt} groupId="group-1" />
+        <LibraryItem prompt={emptyPrompt} groupId={gid('group-1')} />
       </ToastProvider>
     );
 
@@ -157,7 +160,7 @@ describe('LibraryItem Highlighting', () => {
 
     render(
       <ToastProvider>
-        <LibraryItem prompt={mockPrompt} groupId="group-1" />
+        <LibraryItem prompt={mockPrompt} groupId={gid('group-1')} />
       </ToastProvider>
     );
 

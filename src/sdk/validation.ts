@@ -78,7 +78,7 @@ const validateCollection = (value: unknown, path: string): PromptEditorError[] =
       continue
     }
 
-    if (!isObject(groups[groupId])) {
+    if (!isObject(groups[groupId as string])) {
       errors.push(
         toSdkError(
           SDK_VALIDATION_ERROR_CODES.MISSING_GROUP_REFERENCE,
@@ -89,7 +89,7 @@ const validateCollection = (value: unknown, path: string): PromptEditorError[] =
       continue
     }
 
-    const group = groups[groupId] as Record<string, unknown>
+    const group = groups[groupId as string] as Record<string, unknown>
     const groupPath = `${path}.groups[${JSON.stringify(groupId)}]`
 
     const idError = asStringError(group.id, `${groupPath}.id`)
@@ -109,7 +109,7 @@ const validateCollection = (value: unknown, path: string): PromptEditorError[] =
     if (nameError) {
       errors.push(toSdkError(SDK_VALIDATION_ERROR_CODES.INVALID_GROUP, `${groupPath}.name must be a string`, `${groupPath}.name`))
     } else {
-      const normalizedName = group.name.trim()
+      const normalizedName = (group.name as string).trim()
       if (normalizedName.length === 0) {
         errors.push(toSdkError(SDK_VALIDATION_ERROR_CODES.EMPTY_GROUP_NAME, `${groupPath}.name cannot be empty`, `${groupPath}.name`))
       } else if (nameSet.has(normalizedName)) {
@@ -258,7 +258,7 @@ const parsePromptEditorValidationInput = (
   }
 
   return {
-    value: value as PromptEditorValidationInput,
+    value: value as unknown as PromptEditorValidationInput,
     errors: [],
   }
 }

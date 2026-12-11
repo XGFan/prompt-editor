@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { LibraryPanel } from '../library/LibraryPanel';
 import { SavedPromptsPanel } from '../savedPrompts/SavedPromptsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/Tabs';

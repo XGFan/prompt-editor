@@ -5,6 +5,7 @@ import {
   type PromptEditorError,
   type PromptEditorLibrary,
   type PromptEditorSDKProps,
+  type PromptEditorSaveData,
   type PromptEditorSaveResult,
   type PromptEditorValue,
 } from '../index'
@@ -85,7 +86,7 @@ describe('sdk contract', () => {
 
   it('supports save/cancel and library callback signatures at runtime sanity level', async () => {
     const nextLibrary = buildLibrary()
-    const finalValue = buildValue()
+    const finalValue: PromptEditorSaveData = { ...buildValue(), promptText: '##Fragments Group\nFragment prompt' }
 
     const onLibraryChange: PromptEditorSDKProps['onLibraryChange'] = vi.fn()
     const onSave: PromptEditorSDKProps['onSave'] = vi.fn(async (value): Promise<PromptEditorSaveResult> => ({

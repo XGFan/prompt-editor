@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useAppStore } from './store/store';
 import { clampColumnWidths } from './store/actions';
 import { useFittedColumnWidths } from './hooks/useFittedColumnWidths';
@@ -13,7 +13,7 @@ import { HostSdkIntegrationDemo } from './sdk/demo/HostSdkIntegrationDemo';
 function AppContent() {
   const { hydrateFromStorage, state, setColumnWidths, resetColumnWidths, save } = useAppStore();
   const containerRef = useRef<HTMLDivElement>(null);
-  const requestRef = useRef<number>();
+  const requestRef = useRef<number | undefined>(undefined);
   const pendingDelta = useRef({ fragments: 0, library: 0 });
   const report = useReportFailure();
   

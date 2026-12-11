@@ -4,7 +4,7 @@ import {
   importLibraryFromJson,
   previewLibraryJson,
 } from './libraryIo'
-import { SCHEMA_VERSION, type LibraryState, type GroupId, type PromptId } from './types'
+import type { LibraryState, GroupId, PromptId } from './types'
 import { ValidationError } from './validate'
 
 const pid = (value: string): PromptId => value as PromptId

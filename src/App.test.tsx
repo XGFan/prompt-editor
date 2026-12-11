@@ -22,7 +22,7 @@ const localStorageMock = (function() {
 Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
 const resizeCallbacks = new Set<() => void>();
-global.ResizeObserver = class ResizeObserver {
+globalThis.ResizeObserver = class ResizeObserver {
   private readonly notify: () => void;
   constructor(callback: ResizeObserverCallback) {
     this.notify = () => callback([], this);

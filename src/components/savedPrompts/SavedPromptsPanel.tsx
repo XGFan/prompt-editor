@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Archive, Plus, Tag, Search, X } from 'lucide-react';
 import { cn } from '../ui/Button';
+import type { SavedPrompt } from '../../domain/types';
 
 export function SavedPromptsPanel() {
   const { state, saveCurrentFragmentsAsSavedPrompt } = useAppStoreSelector((s) => s);
@@ -36,7 +37,7 @@ export function SavedPromptsPanel() {
   const filteredPrompts = useMemo(() => {
     let prompts = savedPrompts.order
       .map(id => savedPrompts.items[id])
-      .filter((p): p is typeof savedPrompts.items[string] => !!p);
+      .filter((p): p is SavedPrompt => !!p);
 
     prompts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 

@@ -2,7 +2,7 @@ import { create, type StateCreator } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 
 import { LocalStorageAdapter } from '../domain/localStorageAdapter'
-import { SCHEMA_VERSION, type AppState, type GroupId, type PromptCollectionState, type PromptId, type SessionUiState } from '../domain/types'
+import { SCHEMA_VERSION, type AppState, type GroupId, type PromptCollectionState, type PromptId, type SavedPromptId, type SessionUiState } from '../domain/types'
 import type { StorageAdapter } from '../domain/storage'
 import {
   addLibraryPromptToFragments,
@@ -86,10 +86,10 @@ export interface AppStore {
   duplicatePrompt: (params: { area: AreaKey; groupId: GroupId; promptId: PromptId }) => Promise<void>
   addLibraryPromptToFragments: (params: { libraryPromptId: PromptId; libraryGroupId: GroupId }) => Promise<void>
   saveCurrentFragmentsAsSavedPrompt: (params: { name: string; tags: string[] }) => Promise<void>
-  loadSavedPromptToFragments: (params: { savedPromptId: string }) => Promise<void>
-  renameSavedPrompt: (params: { savedPromptId: string; name: string }) => Promise<void>
-  updateSavedPromptTags: (params: { savedPromptId: string; tags: string[] }) => Promise<void>
-  deleteSavedPrompt: (params: { savedPromptId: string }) => Promise<void>
+  loadSavedPromptToFragments: (params: { savedPromptId: SavedPromptId }) => Promise<void>
+  renameSavedPrompt: (params: { savedPromptId: SavedPromptId; name: string }) => Promise<void>
+  updateSavedPromptTags: (params: { savedPromptId: SavedPromptId; tags: string[] }) => Promise<void>
+  deleteSavedPrompt: (params: { savedPromptId: SavedPromptId }) => Promise<void>
   togglePromptExpanded: (promptId: PromptId) => void
   setColumnWidths: (params: { totalWidth: number; library: number; fragments: number; readOnly?: boolean }) => void
   resetColumnWidths: (params: { totalWidth: number }) => void

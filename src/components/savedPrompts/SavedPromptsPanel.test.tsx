@@ -2,6 +2,10 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { SavedPromptsPanel } from './SavedPromptsPanel';
 import { useAppStore, createInitialAppState, createInitialSessionUiState } from '../../store/store';
 import { ToastProvider } from '../ui/Toast';
+import type { GroupId, SavedPromptId } from '../../domain/types';
+
+const gid = (value: string): GroupId => value as GroupId;
+const sid = (value: string): SavedPromptId => value as SavedPromptId;
 
 const localStorageMock = (function() {
   let store: Record<string, string> = {};
@@ -22,7 +26,7 @@ const localStorageMock = (function() {
 })();
 Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
-global.ResizeObserver = class ResizeObserver {
+globalThis.ResizeObserver = class ResizeObserver {
   observe() {}
   unobserve() {}
   disconnect() {}
@@ -215,20 +219,20 @@ describe('SavedPromptsPanel', () => {
       state: {
         ...createInitialAppState(),
         fragments: {
-          groupOrder: ['old-g'],
-          groups: { 'old-g': { id: 'old-g', name: 'Old Group', promptIds: [], collapsed: false } },
+          groupOrder: [gid('old-g')],
+          groups: { [gid('old-g')]: { id: gid('old-g'), name: 'Old Group', promptIds: [], collapsed: false } },
           prompts: {}
         },
         savedPrompts: {
-          order: ['1'],
+          order: [sid('1')],
           items: {
-            '1': { 
-              id: '1', 
+            [sid('1')]: { 
+              id: sid('1'), 
               name: 'New Prompt', 
               tags: [], 
               snapshot: {
-                groupOrder: ['new-g'],
-                groups: { 'new-g': { id: 'new-g', name: 'New Group', promptIds: [], collapsed: false } },
+                groupOrder: [gid('new-g')],
+                groups: { [gid('new-g')]: { id: gid('new-g'), name: 'New Group', promptIds: [], collapsed: false } },
                 prompts: {}
               }, 
               createdAt: '2025-01-01T00:00:00.000Z', 
@@ -250,6 +254,6 @@ describe('SavedPromptsPanel', () => {
 
     const state = useAppStore.getState().state;
     expect(state.fragments.groupOrder).toEqual(['new-g']);
-    expect(state.fragments.groups['old-g']).toBeUndefined();
+    expect(state.fragments.groups[gid('old-g')]).toBeUndefined();
   });
 });
