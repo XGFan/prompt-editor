@@ -78,6 +78,8 @@ test('error handling for duplicate names', async ({ page }) => {
   await page.getByPlaceholder('成品名称...').fill('Duplicate Test')
   await page.getByTestId('saved-prompts-save').click()
   await expect(page.getByText('saved prompts has duplicate name: Duplicate Test')).toBeVisible()
+  // 等这条提示消失，下面重命名触发的同文提示才能被单独断言
+  await expect(page.getByText('saved prompts has duplicate name: Duplicate Test')).toBeHidden()
 
   // Rename to duplicate
   await page.getByPlaceholder('成品名称...').fill('Another One')
@@ -122,7 +124,7 @@ test('deletion confirmation interactions', async ({ page }) => {
 test('persistence and load closed loop', async ({ page }) => {
   await page.goto('/')
 
-  await page.getByText('新建分组').first().click()
+  await page.getByTitle('新建分组').first().click()
   await page.getByPlaceholder('分组名称...').fill('Group A')
   await page.keyboard.press('Enter')
   
@@ -132,7 +134,7 @@ test('persistence and load closed loop', async ({ page }) => {
   await page.getByPlaceholder('输入内容...').fill('Fragment Content A')
   await page.getByTitle('保存').last().click()
   
-  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A;/)
+  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A/)
 
   await page.getByRole('tab', { name: '成品库' }).click()
   await page.getByPlaceholder('成品名称...').fill('Saved Prompt A')
@@ -149,10 +151,10 @@ test('persistence and load closed loop', async ({ page }) => {
   await savedItemA.hover()
   await savedItemA.getByTestId(/^saved-prompts-load-/).click()
 
-  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A;/)
+  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A/)
 
   await page.reload()
-  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A;/)
+  await expect(page.getByTestId('prompt-text')).toHaveText(/##Group A\s+Fragment Content A/)
   
   await page.getByRole('tab', { name: '成品库' }).click()
   await expect(page.getByText('Saved Prompt A')).toBeVisible()

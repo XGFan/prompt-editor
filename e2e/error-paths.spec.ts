@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('Error Paths', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByPlaceholder('搜索提示词...')).toBeVisible();
+    await expect(page.getByTestId('panel-library').getByRole('button', { name: '新建分组' })).toBeVisible();
   });
 
   test('import invalid JSON shows error toast', async ({ page }) => {

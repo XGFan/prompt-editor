@@ -27,10 +27,10 @@ test.describe('prompt text panel', () => {
     await libraryPanel.getByPlaceholder('分组名称...').fill('Group A');
     await page.keyboard.press('Enter');
     
-    const libGroup = libraryPanel.locator('[data-testid="library-group-Group A"]');
-    await libGroup.getByRole('button', { name: '添加提示词' }).click();
+    await expect(libraryPanel.locator('[data-testid="library-group-Group A"]')).toBeVisible();
+    await libraryPanel.getByRole('button', { name: '新建片段' }).click();
     
-    const libItem = libGroup.locator('[data-testid^="library-item-"]').first();
+    const libItem = libraryPanel.locator('[data-testid^="library-item-"]').first();
     await page.getByPlaceholder('输入内容...').fill('Hello Prompt');
     await page.getByRole('button', { name: '保存' }).click();
     

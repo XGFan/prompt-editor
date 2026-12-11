@@ -13,10 +13,10 @@ test('fragments panel interactions', async ({ page }) => {
   await libraryPanel.getByPlaceholder('分组名称...').fill('Lib Group');
   await page.keyboard.press('Enter');
   
-  const libGroup = libraryPanel.locator('[data-testid="library-group-Lib Group"]');
-  await libGroup.getByRole('button', { name: '添加提示词' }).click();
+  await expect(libraryPanel.locator('[data-testid="library-group-Lib Group"]')).toBeVisible();
+  await libraryPanel.getByRole('button', { name: '新建片段' }).click();
   
-  const libItems = libGroup.locator('[data-testid^="library-item-"]');
+  const libItems = libraryPanel.locator('[data-testid^="library-item-"]');
   const libItem = libItems.first();
   
   const promptInput = page.getByPlaceholder('输入内容...');

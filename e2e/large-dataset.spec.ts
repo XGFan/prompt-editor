@@ -66,15 +66,16 @@ test('Large dataset interaction benchmark', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Group 50')).toBeVisible();
 
-  const searchInput = page.getByPlaceholder('搜索提示词...');
-  await searchInput.fill('SearchTarget');
-  
-  await expect(page.getByText('Group 1')).toBeVisible();
-  await expect(page.getByText('Group 2')).not.toBeVisible();
+  // 片段库按分组分页签，搜索只作用于当前分组（默认第一个分组 Group 1）
+  const libraryPanel = page.getByTestId('panel-library');
+  const searchInput = libraryPanel.getByPlaceholder('搜索 Group 1...');
+  const items = libraryPanel.locator('[data-testid^="library-item-"]');
 
-  const group1 = page.locator('[data-testid="library-group-Group 1"]');
-  const items = group1.locator('[data-testid^="library-item-"]');
-  
+  await searchInput.fill('NoiseData');
+  await expect(items).toHaveCount(0);
+  await expect(libraryPanel.getByText('无匹配结果')).toBeVisible();
+
+  await searchInput.fill('SearchTarget');
   await expect(items).toHaveCount(10);
   
   const item1 = items.nth(0);

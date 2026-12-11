@@ -8,6 +8,7 @@ async function openEditor(page: Page) {
 }
 
 async function editFirstPrompt(page: Page, content: string) {
+  await page.getByTestId(/^fragments-item-/).first().hover()
   await page.getByTitle('编辑').first().click()
   await page.getByPlaceholder('输入内容...').fill(content)
   await page.getByTitle('保存').click()

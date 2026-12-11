@@ -12,10 +12,12 @@ test('library drag and drop', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(libraryPanel.getByText('Group A')).toBeVisible();
 
+  // 分组是左侧页签，右侧只渲染当前页签的片段
   const groupA = libraryPanel.locator('[data-testid="library-group-Group A"]');
-  await groupA.getByRole('button', { name: '添加提示词' }).click();
+  const visibleItems = libraryPanel.locator('[data-testid^="library-item-"]');
+  await libraryPanel.getByRole('button', { name: '新建片段' }).click();
   
-  const itemsA = groupA.locator('[data-testid^="library-item-"]');
+  const itemsA = visibleItems;
   await expect(itemsA).toHaveCount(1);
   const prompt1Item = itemsA.last();
 
@@ -24,7 +26,7 @@ test('library drag and drop', async ({ page }) => {
   await page.getByRole('button', { name: '保存' }).click();
   await expect(libraryPanel.getByText('Prompt 1')).toBeVisible();
 
-  await groupA.getByRole('button', { name: '添加提示词' }).click();
+  await libraryPanel.getByRole('button', { name: '新建片段' }).click();
   await expect(itemsA).toHaveCount(2);
   const prompt2Item = itemsA.last();
   
@@ -58,8 +60,7 @@ test('library drag and drop', async ({ page }) => {
   await page.reload();
   await expect(libraryPanel.getByText('Group A')).toBeVisible();
   
-  const groupAReloaded = libraryPanel.locator('[data-testid="library-group-Group A"]');
-  const itemsAReloaded = groupAReloaded.locator('[data-testid^="library-item-"]');
+  const itemsAReloaded = visibleItems;
   
   await expect(itemsAReloaded.first()).toContainText('Prompt 2');
   await expect(itemsAReloaded.nth(1)).toContainText('Prompt 1');
@@ -88,9 +89,10 @@ test('library drag and drop', async ({ page }) => {
     await page.mouse.move(0, 0);
   }
 
-  const itemsB = groupB.locator('[data-testid^="library-item-"]');
-  await expect(itemsB.first()).toContainText('Prompt 2');
+  await groupB.getByRole('tab').click();
+  await expect(visibleItems.first()).toContainText('Prompt 2');
 
+  await groupA.getByRole('tab').click();
   await expect(itemsAReloaded).toHaveCount(1);
   await expect(itemsAReloaded.first()).toContainText('Prompt 1');
 
@@ -101,8 +103,10 @@ test('library drag and drop', async ({ page }) => {
   const groupAFinal = libraryPanel.locator('[data-testid="library-group-Group A"]');
   const groupBFinal = libraryPanel.locator('[data-testid="library-group-Group B"]');
   
-  await expect(groupAFinal.locator('[data-testid^="library-item-"]')).toContainText('Prompt 1');
-  await expect(groupBFinal.locator('[data-testid^="library-item-"]')).toContainText('Prompt 2');
+  await groupAFinal.getByRole('tab').click();
+  await expect(visibleItems).toContainText('Prompt 1');
+  await groupBFinal.getByRole('tab').click();
+  await expect(visibleItems).toContainText('Prompt 2');
 
   const groupBHandle = groupBFinal.locator('[data-testid^="library-drag-handle-group-"]');
   const groupAHandle = groupAFinal.locator('[data-testid^="library-drag-handle-group-"]');
