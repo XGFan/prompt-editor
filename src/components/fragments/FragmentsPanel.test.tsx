@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { FragmentsPanel } from './FragmentsPanel';
 import { useAppStore, createInitialAppState, createInitialSessionUiState } from '../../store/store';
 import { ToastProvider } from '../ui/Toast';
@@ -51,7 +51,9 @@ describe('FragmentsPanel', () => {
 
     const input = screen.getByPlaceholderText('分组名称...');
     fireEvent.change(input, { target: { value: 'Test Group' } });
-    fireEvent.blur(input);
+    await act(async () => {
+      fireEvent.blur(input);
+    });
 
     expect(screen.getByText('Test Group')).toBeInTheDocument();
     
@@ -69,7 +71,9 @@ describe('FragmentsPanel', () => {
     fireEvent.click(newGroupBtns[0]);
     const groupInput = screen.getByPlaceholderText('分组名称...');
     fireEvent.change(groupInput, { target: { value: 'My Prompts' } });
-    fireEvent.blur(groupInput);
+    await act(async () => {
+      fireEvent.blur(groupInput);
+    });
 
     const addPromptBtns = screen.getAllByTitle('添加提示词');
     fireEvent.click(addPromptBtns[0]);
@@ -115,7 +119,9 @@ describe('FragmentsPanel', () => {
     fireEvent.click(newGroupBtns[0]);
     const groupInput = screen.getByPlaceholderText('分组名称...');
     fireEvent.change(groupInput, { target: { value: 'Blank Group' } });
-    fireEvent.blur(groupInput);
+    await act(async () => {
+      fireEvent.blur(groupInput);
+    });
 
     const addPromptBtns = screen.getAllByTitle('添加提示词');
     fireEvent.click(addPromptBtns[0]);

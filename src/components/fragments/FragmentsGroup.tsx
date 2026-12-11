@@ -3,6 +3,7 @@ import { useAppStoreSelector } from '../../store/hooks';
 import type { PromptGroup, PromptItem } from '../../domain/types';
 import { SortableFragmentItem } from './SortableFragmentItem';
 import { IconButton } from '../ui/Button';
+import { useToast } from '../ui/Toast';
 import { Input } from '../ui/Input';
 import { ChevronRight, Plus, MoreHorizontal, Trash2, Edit2, GripVertical } from 'lucide-react';
 import { cn } from '../ui/Button';
@@ -26,6 +27,7 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
     deleteGroup, 
     renameGroup 
   } = useAppStoreSelector((s) => s);
+  const { showToast } = useToast();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
@@ -114,18 +116,19 @@ export const FragmentsGroup = forwardRef<HTMLDivElement, FragmentsGroupProps>(({
     }
   };
 
-  const handleRenameSave = () => {
+  const handleRenameSave = async () => {
     if (readOnly) return;
     const trimmed = renameValue.trim();
-    if (trimmed && trimmed !== group.name) {
-      try {
-        renameGroup({ area: 'fragments', groupId: group.id, name: trimmed });
-      } catch (error) {
-        console.error("Failed to rename group:", error);
-      }
-    }
     setIsRenaming(false);
     setMenuOpen(false);
+    if (trimmed && trimmed !== group.name) {
+      try {
+        await renameGroup({ area: 'fragments', groupId: group.id, name: trimmed });
+      } catch (error) {
+        setRenameValue(group.name);
+        showToast('重命名失败 (名称重复?)', 'error');
+      }
+    }
   };
 
   const handleRenameCancel = () => {

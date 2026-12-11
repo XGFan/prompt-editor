@@ -87,6 +87,8 @@ test('library drag and drop', async ({ page }) => {
     await page.waitForTimeout(200);
     await page.mouse.up();
     await page.mouse.move(0, 0);
+    // dnd-kit 松手后 50ms 内会吞掉 document 上的 click（防止松手误触发点击），等它过去再点页签
+    await page.waitForTimeout(200);
   }
 
   await groupB.getByRole('tab').click();

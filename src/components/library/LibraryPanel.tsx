@@ -404,7 +404,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
     setTimeout(() => newGroupInputRef.current?.focus(), 0);
   };
 
-  const submitNewGroup = () => {
+  const submitNewGroup = async () => {
     if (readOnly) {
       setIsCreatingGroup(false);
       return;
@@ -412,7 +412,7 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
     const trimmed = newGroupName.trim();
     if (trimmed) {
       try {
-        createGroup({ area: 'library', name: trimmed });
+        await createGroup({ area: 'library', name: trimmed });
         setNewGroupName('');
         setIsCreatingGroup(false);
         showToast('分组已创建', 'success');
@@ -485,17 +485,17 @@ export function LibraryPanel({ readOnly = false }: LibraryPanelProps) {
     setMenuOpenGroupId(null);
   };
 
-  const handleRenameSubmit = (groupId: GroupId, newName: string) => {
+  const handleRenameSubmit = async (groupId: GroupId, newName: string) => {
     const trimmed = newName.trim();
+    setRenamingGroupId(null);
     if (trimmed && trimmed !== state.library.groups[groupId]?.name) {
       try {
-        renameGroup({ area: 'library', groupId, name: trimmed });
+        await renameGroup({ area: 'library', groupId, name: trimmed });
         showToast('重命名成功', 'success');
       } catch (e) {
-        showToast('重命名失败', 'error');
+        showToast('重命名失败 (名称重复?)', 'error');
       }
     }
-    setRenamingGroupId(null);
   };
 
   const handleRenameCancel = () => {

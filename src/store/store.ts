@@ -62,36 +62,36 @@ export const createInitialSessionUiState = (): SessionUiState => ({
 export interface AppStore {
   state: AppState
   sessionUi: SessionUiState
-  createGroup: (params: { area: AreaKey; name: string }) => void
-  renameGroup: (params: { area: AreaKey; groupId: GroupId; name: string }) => void
-  deleteGroup: (params: { area: AreaKey; groupId: GroupId }) => void
-  reorderGroup: (params: { area: AreaKey; sourceIndex: number; targetIndex: number }) => void
-  toggleGroupCollapsed: (params: { area: AreaKey; groupId: GroupId }) => void
-  createPrompt: (params: { area: AreaKey; groupId: GroupId; content: string }) => void
-  editPromptContent: (params: { area: AreaKey; promptId: PromptId; content: string }) => void
-  deletePrompt: (params: { area: AreaKey; groupId: GroupId; promptId: PromptId }) => void
+  createGroup: (params: { area: AreaKey; name: string }) => Promise<void>
+  renameGroup: (params: { area: AreaKey; groupId: GroupId; name: string }) => Promise<void>
+  deleteGroup: (params: { area: AreaKey; groupId: GroupId }) => Promise<void>
+  reorderGroup: (params: { area: AreaKey; sourceIndex: number; targetIndex: number }) => Promise<void>
+  toggleGroupCollapsed: (params: { area: AreaKey; groupId: GroupId }) => Promise<void>
+  createPrompt: (params: { area: AreaKey; groupId: GroupId; content: string }) => Promise<void>
+  editPromptContent: (params: { area: AreaKey; promptId: PromptId; content: string }) => Promise<void>
+  deletePrompt: (params: { area: AreaKey; groupId: GroupId; promptId: PromptId }) => Promise<void>
   reorderPromptWithinGroup: (params: {
     area: AreaKey
     groupId: GroupId
     sourceIndex: number
     targetIndex: number
-  }) => void
+  }) => Promise<void>
   movePrompt: (params: {
     area: AreaKey
     fromGroupId: GroupId
     toGroupId: GroupId
     promptId: PromptId
     targetIndex: number
-  }) => void
-  duplicatePrompt: (params: { area: AreaKey; groupId: GroupId; promptId: PromptId }) => void
-  addLibraryPromptToFragments: (params: { libraryPromptId: PromptId; libraryGroupId: GroupId }) => void
+  }) => Promise<void>
+  duplicatePrompt: (params: { area: AreaKey; groupId: GroupId; promptId: PromptId }) => Promise<void>
+  addLibraryPromptToFragments: (params: { libraryPromptId: PromptId; libraryGroupId: GroupId }) => Promise<void>
   saveCurrentFragmentsAsSavedPrompt: (params: { name: string; tags: string[] }) => Promise<void>
   loadSavedPromptToFragments: (params: { savedPromptId: string }) => Promise<void>
   renameSavedPrompt: (params: { savedPromptId: string; name: string }) => Promise<void>
   updateSavedPromptTags: (params: { savedPromptId: string; tags: string[] }) => Promise<void>
   deleteSavedPrompt: (params: { savedPromptId: string }) => Promise<void>
   togglePromptExpanded: (promptId: PromptId) => void
-  setColumnWidths: (params: { totalWidth: number; library: number; fragments: number }) => void
+  setColumnWidths: (params: { totalWidth: number; library: number; fragments: number; readOnly?: boolean }) => void
   resetColumnWidths: (params: { totalWidth: number }) => void
   hydrateFromStorage: (adapter?: StorageAdapter) => Promise<void>
   persistToStorage: (adapter?: StorageAdapter) => Promise<void>

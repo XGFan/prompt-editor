@@ -30,10 +30,10 @@ export const LibraryItem = forwardRef<HTMLDivElement, LibraryItemProps>(
       showToast('已复制', 'success')
     }
 
-    const handleAddToFragments = (e: React.MouseEvent) => {
+    const handleAddToFragments = async (e: React.MouseEvent) => {
       e.stopPropagation()
       try {
-        addLibraryPromptToFragments({ libraryPromptId: prompt.id, libraryGroupId: groupId })
+        await addLibraryPromptToFragments({ libraryPromptId: prompt.id, libraryGroupId: groupId })
         showToast('已加入片段区', 'success')
       } catch (error) {
         console.error(error)

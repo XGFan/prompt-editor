@@ -49,7 +49,9 @@ describe('LibraryPanel', () => {
 
     const input = screen.getByPlaceholderText('分组名称...');
     fireEvent.change(input, { target: { value: 'Test Group' } });
-    fireEvent.blur(input);
+    await act(async () => {
+      fireEvent.blur(input);
+    });
 
     expect(screen.getAllByText('Test Group')[0]).toBeInTheDocument();
     expect(screen.getAllByText('0')[0]).toBeInTheDocument();
@@ -66,7 +68,9 @@ describe('LibraryPanel', () => {
     fireEvent.click(screen.getByTitle('新建分组'));
     const groupInput = screen.getByPlaceholderText('分组名称...');
     fireEvent.change(groupInput, { target: { value: 'My Prompts' } });
-    fireEvent.blur(groupInput);
+    await act(async () => {
+      fireEvent.blur(groupInput);
+    });
 
     const addPromptBtn = screen.getByTitle('新建片段');
     fireEvent.click(addPromptBtn);

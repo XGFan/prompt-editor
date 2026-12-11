@@ -3,6 +3,7 @@ import { useAppStoreSelector } from '../../store/hooks';
 import { FragmentsGroup } from './FragmentsGroup';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { useToast } from '../ui/Toast';
 import { Plus, FolderPlus, GripVertical } from 'lucide-react';
 import { 
   DndContext, 
@@ -46,6 +47,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
     reorderPromptWithinGroup,
     save
   } = useAppStoreSelector((s) => s);
+  const { showToast } = useToast();
   
   const [newGroupName, setNewGroupName] = useState('');
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
@@ -71,7 +73,7 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
     setTimeout(() => newGroupInputRef.current?.focus(), 0);
   };
 
-  const submitNewGroup = () => {
+  const submitNewGroup = async () => {
     if (readOnly) {
       setIsCreatingGroup(false);
       return;
@@ -79,11 +81,11 @@ export function FragmentsPanel({ readOnly = false }: FragmentsPanelProps) {
     const trimmed = newGroupName.trim();
     if (trimmed) {
       try {
-        createGroup({ area: 'fragments', name: trimmed });
+        await createGroup({ area: 'fragments', name: trimmed });
         setNewGroupName('');
         setIsCreatingGroup(false);
       } catch (e) {
-        console.error(e);
+        showToast('创建失败 (名称重复?)', 'error');
       }
     } else {
       setIsCreatingGroup(false);
